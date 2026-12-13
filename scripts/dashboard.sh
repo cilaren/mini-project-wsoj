@@ -1,15 +1,4 @@
 #!/bin/bash
-# =====================================================================
-# dashboard.sh
-# Tahap 4: Generate dashboard HTML dari template web/dashboard.template.html
-#          Placeholder __XXX__ diganti data terbaru: CSV, status pipeline,
-#          serta isi tiga panel log (resource, pipeline, status).
-#
-# Keluaran ($WEB_DIR):
-#   - index.html                  dashboard (data & log tertanam di dalamnya)
-#   - data/latest.csv             CSV bersih terbaru (tombol "Unduh CSV")
-#   - data/latest_ringkasan.txt   ringkasan statistik
-# =====================================================================
 
 set -u
 source "$(dirname "$0")/lib.sh"
@@ -33,9 +22,7 @@ bersih() { printf '%s' "$1" | tr -d '`$<>\\&|'; }
 # Escape HTML untuk isi log
 html_esc() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 
-# ---------------------------------------------------------------------
-# 1. Status kesehatan pipeline (ditulis run_pipeline.sh)
-# ---------------------------------------------------------------------
+
 st_waktu="-" st_status="BELUM ADA" st_ket="Pipeline belum pernah selesai dijalankan"
 if [[ -f "$STATUS_FILE" ]]; then
     IFS='|' read -r st_waktu st_status st_ket < "$STATUS_FILE"
@@ -58,9 +45,7 @@ printf '%s|<span class="text-%s-400 font-semibold">%s</span>|%s\n' \
     "$(printf '%s' "$st_waktu" | html_esc)" "$warna" \
     "$(printf '%s' "$st_status" | html_esc)" "$(printf '%s' "$st_ket" | html_esc)" > "$TMPD/status.html"
 
-# ---------------------------------------------------------------------
-# 2. Panel log pipeline: hanya run terakhir (dari "Pipeline mulai")
-# ---------------------------------------------------------------------
+
 : > "$TMPD/pipeline.txt"
 if [[ -f "$LOG_FILE" ]]; then
     awk '/Pipeline mulai/ { n = NR } { l[NR] = $0 }
@@ -87,9 +72,6 @@ else
     pipeline_badge="$st_status"
 fi
 
-# ---------------------------------------------------------------------
-# 3. Panel resource log: tahap run terakhir + snapshot top/ps
-# ---------------------------------------------------------------------
 : > "$TMPD/resource.txt"
 if [[ -f "$RESOURCE_LOG" ]]; then
     awk '{ l[NR] = $0 }
@@ -109,9 +91,6 @@ resource_badge="snapshot ${snap_waktu:--} • ${rc_bad:-rc=0}"
 
 logs_meta="run $TGL ${JAM:0:2}:${JAM:2:2} • pipeline"
 
-# ---------------------------------------------------------------------
-# 4. Data CSV terbaru
-# ---------------------------------------------------------------------
 waktu_data="-" jumlah=0 csv_name="belum ada data"
 : > "$TMPD/csv.txt"
 if [[ -e "$LATEST_CSV" ]]; then
@@ -125,9 +104,7 @@ else
     log WARN "Belum ada CSV terbaru, dashboard dibuat tanpa data"
 fi
 
-# ---------------------------------------------------------------------
-# 5. Isi template
-# ---------------------------------------------------------------------
+
 tmp_html=$(mktemp "$WEB_DIR/.index.XXXXXX")
 
 awk -v st="$(bersih "$st_status")" -v ket="$(bersih "$st_ket")" \
