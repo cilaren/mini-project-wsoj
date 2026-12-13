@@ -1,8 +1,4 @@
 #!/bin/bash
-# =====================================================================
-# 04_backup.sh
-# Tahap 3: Backup data bersih & arsip ke user/VM lain via rsync + SSH key
-# =====================================================================
 
 set -u
 source "$(dirname "$0")/lib.sh"

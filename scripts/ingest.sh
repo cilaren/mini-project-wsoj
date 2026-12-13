@@ -56,13 +56,13 @@ cek_koneksi() {
     fi
 
     local kode_bmkg kode_udara
-    kode_bmkg=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=35.78.01.1001")
+    kode_bmkg=$(curl -sL -o /dev/null --max-time 10 -w '%{http_code}' "https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=35.78.01.1001")
     if [[ "$kode_bmkg" == "000" ]]; then
         log ERROR "api.bmkg.go.id tidak terjangkau."
         exit 1
     fi
 
-    kode_udara=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-7.25&longitude=112.75&current=us_aqi")
+    kode_udara=$(curl -sL -o /dev/null --max-time 10 -w '%{http_code}' "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-7.25&longitude=112.75&current=us_aqi")
     if [[ "$kode_udara" == "000" ]]; then
         log ERROR "air-quality-api.open-meteo.com tidak terjangkau."
         exit 1
@@ -114,8 +114,8 @@ ambil_data_api() {
         local url_cuaca="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=$adm4"
         local url_udara="https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=pm2_5,pm10,us_aqi"
 
-        if ! curl -sf --max-time 15 "$url_cuaca" -o "$f_cuaca" \
-           || ! curl -sf --max-time 15 "$url_udara" -o "$f_udara"; then
+        if ! curl -sfL --max-time 15 "$url_cuaca" -o "$f_cuaca" \
+           || ! curl -sfL --max-time 15 "$url_udara" -o "$f_udara"; then
             log WARN "Gagal mengambil data untuk $kec (adm4=$adm4)"
             gagal=$((gagal + 1))
             continue

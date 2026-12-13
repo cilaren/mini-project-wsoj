@@ -1,9 +1,4 @@
 #!/bin/bash
-# =====================================================================
-# 03_archive.sh
-# Tahap 2: Arsipkan folder data/raw & data/clean yang lebih tua dari
-#          RETENSI_HARI menjadi data/archive/<jenis>_YYYY-MM-DD.tar.gz
-# =====================================================================
 
 set -u
 source "$(dirname "$0")/lib.sh"

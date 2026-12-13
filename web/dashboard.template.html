@@ -440,6 +440,8 @@
 
   <!-- Input File CSV Tersembunyi -->
   <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+  <!-- Input File Log Sistem Tersembunyi -->
+  <input type="file" id="log-file-input" accept=".log,.txt,text/plain" class="hidden" />
 
   <!-- Overlay Drag-and-Drop CSV -->
   <div id="csv-drop-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
@@ -464,7 +466,7 @@
   <div class="max-w-[1440px] mx-auto px-3.5 sm:px-5 lg:px-7 py-3.5 sm:py-4">
     <main class="w-full">
 
-      <!-- STATUS PIPELINE (diisi otomatis oleh scripts/05_dashboard.sh) -->
+      <!-- STATUS PIPELINE (diisi otomatis oleh scripts/dashboard.sh) -->
       <div class="surface-card rounded-xl px-4 py-3 mb-3.5 sm:mb-4 flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 text-xs">
         <div class="flex items-center gap-2 shrink-0">
           <span class="w-2 h-2 rounded-full __STATUS_DOT__"></span>
@@ -493,8 +495,8 @@
             <div id="overview-weather-fx" class="absolute inset-0 pointer-events-none"></div>
 
             <!-- Baris Atas: Lokasi + Kontrol CSV, Suasana & Satuan -->
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+            <div class="relative z-10 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
                 <span class="font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">
                   SURABAYA • 31 KECAMATAN
                 </span>
@@ -503,7 +505,7 @@
                 </span>
               </div>
 
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <button id="import-csv-btn" type="button" title="Muat file CSV Surabaya"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 border border-black/10 dark:border-white/10 font-medium text-[11px] transition cursor-pointer">
                   <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -525,6 +527,12 @@
                   <button id="unit-c-btn" type="button" class="px-2 py-0.5 rounded font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition cursor-pointer">°C</button>
                   <button id="unit-f-btn" type="button" class="px-2 py-0.5 rounded font-medium opacity-75 hover:opacity-100 transition cursor-pointer">°F</button>
                 </div>
+
+                <button id="open-logs-btn" type="button" title="Buka halaman Resource Log & Log Pipeline"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 hover:opacity-90 font-mono font-semibold text-[11px] transition cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                  <span>Log Sistem</span>
+                </button>
               </div>
             </div>
 
@@ -605,44 +613,21 @@
             </div>
           </div>
 
-          <!-- 3. TITIK TERPANAS DENGAN KOTAKAN KECAMATAN TERPISAH (3 KOLOM) -->
-          <div id="hottest-summary-card" title="Klik untuk membuka detail kecamatan terpanas"
-            class="lg:col-span-3 surface-card surface-card-interactive card-tint-heat rounded-xl p-4 flex flex-col justify-between gap-2.5 cursor-pointer group">
+          <!-- 3. 5 TITIK TERPANAS (3 KOLOM) -->
+          <div id="hottest-summary-card"
+            class="lg:col-span-3 surface-card card-tint-heat rounded-xl p-4 flex flex-col justify-between gap-2">
             <div class="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-ink-secondary">
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-4 h-4 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
                   <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 </span>
-                <span>Titik Terpanas</span>
+                <span>5 Titik Terpanas</span>
               </span>
-              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">PEAK</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">TOP 5</span>
             </div>
 
-            <!-- Kotak Khusus Kecamatan Terpanas (Kec. Bubutan) -->
-            <div class="inner-box rounded-lg p-2.5 flex items-center justify-between gap-2 group-hover:border-amber-600/40 transition-colors">
-              <div class="min-w-0">
-                <div id="sby-hottest-name" class="font-editorial text-lg sm:text-xl font-bold text-ink-primary transition-colors truncate leading-tight">
-                  Kec. Bubutan
-                </div>
-                <div id="sby-hottest-region" class="font-mono text-[10px] text-ink-muted mt-0.5">
-                  Surabaya Pusat
-                </div>
-              </div>
-              <span class="w-7 h-7 rounded-md bg-white dark:bg-slate-800 border border-hairline text-ink-secondary flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-                →
-              </span>
-            </div>
-
-            <!-- Dua Kotakan Terpisah untuk Suhu Tertinggi & Status -->
-            <div class="grid grid-cols-2 gap-2">
-              <div class="inner-box rounded-lg px-2.5 py-1.5 flex items-center justify-between tabular-nums">
-                <span class="font-mono text-[10px] font-medium text-ink-muted">Suhu</span>
-                <span id="sby-hottest-temp" class="font-mono text-xs font-bold text-amber-700 dark:text-amber-300">36.8°</span>
-              </div>
-              <div class="inner-box rounded-lg px-2.5 py-1.5 flex items-center justify-center">
-                <span id="sby-hottest-status" class="text-[10.5px] font-semibold text-ink-secondary truncate">Sangat Panas</span>
-              </div>
-            </div>
+            <!-- Daftar 5 Kecamatan Terpanas -->
+            <div id="sby-top5-hottest-list" class="flex flex-col gap-1"></div>
           </div>
 
         </div>
@@ -673,7 +658,13 @@
                   <tr>
                     <th class="py-2.5 px-3">Kecamatan</th>
                     <th class="py-2.5 px-2.5">Cuaca</th>
-                    <th class="py-2.5 px-2.5">Suhu</th>
+                    <th class="py-2.5 px-2.5">
+                      <button id="toggle-temp-sort-btn" type="button" title="Ubah urutan tabel (Per Wilayah / Suhu Terpanas)"
+                        class="inline-flex items-center gap-1 hover:text-ink-primary transition cursor-pointer">
+                        <span>Suhu</span>
+                        <span id="temp-sort-badge" class="font-mono text-[9.5px] px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30">Per Wilayah</span>
+                      </button>
+                    </th>
                     <th class="py-2.5 px-2.5">Kelembapan</th>
                     <th class="py-2.5 px-3 text-right">US AQI &amp; Partikulat</th>
                   </tr>
@@ -687,217 +678,239 @@
       </section>
 
       <!-- ========================================================================
-           TAMPILAN 2: DETAIL CUACA & KUALITAS UDARA KECAMATAN TERPILIH
+           TAMPILAN 2: DETAIL TELEMETRI KECAMATAN (SAAT WILAYAH DIKLIK)
            ======================================================================== -->
-      <section id="kecamatan-detail-view" class="hidden view-panel flex flex-col gap-3.5">
-        
-        <!-- Bilah Navigasi Atas Kecamatan -->
+      <section id="kecamatan-detail-view" class="hidden view-panel flex flex-col gap-3.5 sm:gap-4">
+        <!-- Bilah Navigasi Detail -->
         <div class="stagger-item surface-card rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5" style="--stagger-idx: 0;">
           <button id="back-to-map-btn" type="button"
             class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-semibold text-xs transition cursor-pointer">
             <span>←</span>
-            <span>Peta Surabaya</span>
+            <span>Kembali ke Peta Surabaya</span>
           </button>
 
           <div class="flex items-center gap-1.5">
             <button id="prev-kecamatan-btn" type="button" title="Kecamatan Sebelumnya (←)"
-              class="p-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              class="px-2.5 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-mono text-xs transition cursor-pointer">
+              ←
             </button>
-
-            <select id="quick-kecamatan-select" aria-label="Pilih Kecamatan Surabaya"
+            <select id="quick-kecamatan-select" aria-label="Pilih Kecamatan"
               class="px-3 py-1.5 rounded-lg inner-box text-ink-primary font-semibold text-xs focus:outline-none cursor-pointer">
             </select>
-
             <button id="next-kecamatan-btn" type="button" title="Kecamatan Berikutnya (→)"
-              class="p-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              class="px-2.5 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-mono text-xs transition cursor-pointer">
+              →
             </button>
           </div>
         </div>
 
-        <!-- Konten Detail Cuaca Kecamatan -->
-        <div id="detail-content-body" class="detail-body-transition flex flex-col gap-3.5">
-
-          <!-- 1. HERO CARD CUACA KECAMATAN -->
-          <section id="detail-weather-stage" class="stagger-item weather-stage weather-sky-panas rounded-xl p-4 sm:p-5" style="--stagger-idx: 1;">
+        <div id="detail-content-body" class="detail-body-transition flex flex-col gap-3.5 sm:gap-4">
+          <!-- Kartu Utama Cuaca Kecamatan -->
+          <div id="detail-weather-stage" class="stagger-item weather-stage weather-sky-panas rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4" style="--stagger-idx: 1;">
             <div id="detail-weather-fx" class="absolute inset-0 pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span id="hero-wilayah-badge" class="font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">
+            <div class="relative z-10 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span id="hero-wilayah-badge" class="font-mono text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/80 dark:bg-slate-900/65 border border-black/10 dark:border-white/10">
                     SURABAYA PUSAT
                   </span>
-                  <span id="hero-local-time" class="font-mono text-[11px] font-medium opacity-80">
-                    Kamis, 14:05 WIB
-                  </span>
+                  <span id="hero-local-time" class="font-mono text-[11px] opacity-80">Minggu, 14:05 WIB</span>
                 </div>
-
-                <div>
-                  <h2 id="hero-kecamatan-name" class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight">
-                    Kecamatan Bubutan
-                  </h2>
-                  <p id="hero-region-country" class="text-xs opacity-80 mt-0.5">
-                    Kota Surabaya, Jawa Timur • 7.2468° LS, 112.7336° BT
-                  </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                  <span id="hero-temp" class="font-mono text-4xl sm:text-5xl font-bold tabular-nums leading-none">36.8°</span>
-                  <div class="space-y-1">
-                    <div id="hero-condition" class="font-editorial text-base font-bold">Cerah</div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
-                      <span id="hero-status-suhu-badge" class="px-2 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">Sangat Panas</span>
-                      <span id="hero-status-hum-badge" class="px-2 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">Kering</span>
-                      <span id="hero-kondisi-udara-badge" class="px-2 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">Tidak Sehat</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex sm:flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-black/10 dark:border-white/10">
-                <div id="hero-weather-icon" class="shrink-0"></div>
-                <p id="hero-advice" class="text-xs opacity-85 lg:text-right max-w-xs leading-relaxed">
-                  Suhu sangat panas. Gunakan pelindung matahari dan perbanyak minum air mineral.
+                <h1 id="hero-kecamatan-name" class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight">
+                  Kecamatan Bubutan
+                </h1>
+                <p id="hero-region-country" class="text-xs opacity-80 mt-0.5">
+                  Kota Surabaya, Jawa Timur • 7.2468° LS, 112.7336° BT
                 </p>
               </div>
-            </div>
-          </section>
 
-          <!-- 2. TIGA INSTRUMEN PARAMETER UTAMA (SUHU, KELEMBAPAN, KUALITAS UDARA) -->
-          <section class="stagger-item grid grid-cols-1 md:grid-cols-3 gap-3.5" style="--stagger-idx: 2;">
-            
-            <!-- INSTRUMEN 1: SUHU UDARA -->
-            <div class="surface-card card-tint-heat rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">Suhu Udara</span>
-                  <span id="card-status-suhu" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">
-                    Sangat Panas
-                  </span>
-                </div>
-
-                <div class="relative flex flex-col items-center justify-center">
-                  <svg class="w-40 h-22 overflow-visible" viewBox="0 0 200 112">
-                    <path d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="10" stroke-linecap="round"/>
-                    <path id="suhu-arc-fill" d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="#c28b2c" stroke-width="10" stroke-linecap="round"
-                      stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill"/>
-                  </svg>
-                  <div class="absolute bottom-0.5 text-center">
-                    <span id="card-suhu-value" class="font-mono text-2xl sm:text-3xl font-bold text-ink-primary tabular-nums block leading-none">36.8°</span>
-                    <span id="card-suhu-unit" class="text-[10.5px] font-medium text-ink-muted mt-0.5 block">Celcius</span>
-                  </div>
-                </div>
-
-                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 relative my-2.5">
-                  <div class="h-full rounded-full bg-gradient-to-r from-sky-700/70 via-amber-500/80 to-orange-600/85 w-full"></div>
-                  <div id="suhu-indicator" class="smooth-indicator w-3 h-3 rounded-full bg-amber-600 ring-2 ring-white dark:ring-slate-900 absolute -top-[3px]" style="left: 84%;"></div>
-                </div>
-              </div>
-
-              <div class="inner-box rounded-lg p-2.5 space-y-1 text-[11px] tabular-nums">
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Selisih vs Rata-rata SBY</span>
-                  <span id="comp-temp-diff" class="font-mono font-semibold text-ink-primary">+1.0° (SBY 35.8°)</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Peringkat Terpanas CSV</span>
-                  <span id="rank-temp-val" class="font-mono font-semibold text-amber-700 dark:text-amber-300">#1 dari 31</span>
-                </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="hero-status-suhu-badge" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-600/25">Sangat Panas</span>
+                <span id="hero-status-hum-badge" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">Kering</span>
+                <span id="hero-kondisi-udara-badge" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white/75 dark:bg-slate-900/60 border border-black/10 dark:border-white/10">Tidak Sehat</span>
               </div>
             </div>
 
-            <!-- INSTRUMEN 2: KELEMBAPAN -->
-            <div class="surface-card card-tint-ocean rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">Kelembapan</span>
-                  <span id="card-status-kelembapan" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-sky-600/15 text-sky-800 dark:text-sky-300 border border-sky-600/25">
-                    Kering
-                  </span>
-                </div>
-
-                <div class="relative flex flex-col items-center justify-center">
-                  <svg class="w-40 h-22 overflow-visible" viewBox="0 0 200 112">
-                    <path d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="10" stroke-linecap="round"/>
-                    <path id="hum-arc-fill" d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="#2f6690" stroke-width="10" stroke-linecap="round"
-                      stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill"/>
-                  </svg>
-                  <div class="absolute bottom-0.5 text-center">
-                    <span id="card-kelembapan-value" class="font-mono text-2xl sm:text-3xl font-bold text-ink-primary tabular-nums block leading-none">36%</span>
-                    <span class="text-[10.5px] font-medium text-ink-muted mt-0.5 block">Relative Humidity</span>
-                  </div>
-                </div>
-
-                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden my-2.5">
-                  <div id="humidity-bar" class="smooth-indicator h-full rounded-full bg-[#2f6690]" style="width: 36%;"></div>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-2">
+              <div class="flex items-center gap-4">
+                <span id="hero-temp" class="font-mono text-5xl sm:text-6xl font-bold tracking-tight tabular-nums leading-none">
+                  36.8°
+                </span>
+                <div>
+                  <div id="hero-condition" class="font-editorial text-xl font-bold">Cerah</div>
+                  <p id="hero-advice" class="text-xs opacity-85 max-w-md mt-1">
+                    Suhu udara sangat terik dan kualitas udara kurang sehat. Kurangi aktivitas berat di luar ruangan dan jaga hidrasi.
+                  </p>
                 </div>
               </div>
+              <div id="hero-weather-icon" class="shrink-0"></div>
+            </div>
+          </div>
 
-              <div class="inner-box rounded-lg p-2.5 space-y-1 text-[11px] tabular-nums">
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Selisih vs Rata-rata SBY</span>
-                  <span id="comp-hum-diff" class="font-mono font-semibold text-ink-primary">-5% (SBY 41%)</span>
+          <!-- 3 Kartu Instrumen Telemetri Kecamatan (Suhu, Kelembapan, Kualitas Udara) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <!-- Kartu 1: Suhu -->
+            <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5" style="--stagger-idx: 2;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-ink-secondary">Suhu Udara</span>
+                <span id="card-status-suhu" class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">Sangat Panas</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 my-1">
+                <div>
+                  <div id="card-suhu-value" class="font-mono text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums">36.8°</div>
+                  <div id="card-suhu-unit" class="text-xs text-ink-muted mt-0.5">Celcius</div>
                 </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Peringkat Paling Kering CSV</span>
-                  <span id="rank-hum-val" class="font-mono font-semibold text-sky-800 dark:text-sky-300">#1 dari 31</span>
-                </div>
+                <svg class="w-20 h-20 -rotate-90 shrink-0" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="suhu-arc-fill" cx="50" cy="50" r="38" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill" />
+                </svg>
+              </div>
+
+              <div class="relative w-full h-1.5 rounded-full bg-gradient-to-r from-sky-500 via-amber-400 to-orange-600">
+                <div id="suhu-indicator" class="smooth-indicator w-3 h-3 rounded-full bg-white ring-2 ring-slate-800 absolute -top-[3px]" style="left: 75%;"></div>
+              </div>
+
+              <div class="inner-box rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">
+                <span id="comp-temp-diff" class="font-mono text-ink-secondary">+1.0° (SBY 35.8°)</span>
+                <span id="rank-temp-val" class="font-mono font-bold text-amber-800 dark:text-amber-300">#1 dari 31</span>
               </div>
             </div>
 
-            <!-- INSTRUMEN 3: KUALITAS UDARA (US AQI, PM2.5, PM10) -->
-            <div class="surface-card card-tint-air rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">Kualitas Udara</span>
-                  <span id="aqi-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">
-                    Tidak Sehat
-                  </span>
-                </div>
-
-                <div class="relative flex flex-col items-center justify-center">
-                  <svg class="w-40 h-22 overflow-visible" viewBox="0 0 200 112">
-                    <path d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="10" stroke-linecap="round"/>
-                    <path id="aqi-arc-fill" d="M 24 98 A 76 76 0 0 1 176 98" fill="none" stroke="#b45309" stroke-width="10" stroke-linecap="round"
-                      stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill"/>
-                  </svg>
-                  <div class="absolute bottom-0.5 text-center">
-                    <span id="aqi-value" class="font-mono text-2xl sm:text-3xl font-bold text-ink-primary tabular-nums block leading-none">175</span>
-                    <span class="text-[10.5px] font-medium text-ink-muted mt-0.5 block">US AQI Index</span>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 mt-2">
-                  <div class="inner-box rounded-lg py-1.5 px-2 text-center">
-                    <span class="font-mono text-[10px] font-medium uppercase text-ink-muted">PM2.5: </span>
-                    <span id="aqi-pm25" class="font-mono text-xs font-semibold text-ink-primary tabular-nums">46.3</span>
-                    <span class="font-mono text-[10px] text-ink-muted">µg/m³</span>
-                  </div>
-                  <div class="inner-box rounded-lg py-1.5 px-2 text-center">
-                    <span class="font-mono text-[10px] font-medium uppercase text-ink-muted">PM10: </span>
-                    <span id="aqi-pm10" class="font-mono text-xs font-semibold text-ink-primary tabular-nums">48.7</span>
-                    <span class="font-mono text-[10px] text-ink-muted">µg/m³</span>
-                  </div>
-                </div>
-                <div id="aqi-indicator" class="hidden"></div>
+            <!-- Kartu 2: Kelembapan -->
+            <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5" style="--stagger-idx: 3;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-ink-secondary">Kelembapan Relatif</span>
+                <span id="card-status-kelembapan" class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/25">Kering</span>
               </div>
 
-              <div class="inner-box rounded-lg p-2.5 space-y-1 text-[11px] tabular-nums">
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Selisih vs Rata-rata SBY</span>
-                  <span id="comp-aqi-diff" class="font-mono font-semibold text-ink-primary">+3 poin (SBY 172)</span>
+              <div class="flex items-center justify-between gap-3 my-1">
+                <div>
+                  <div id="card-kelembapan-value" class="font-mono text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums">36%</div>
+                  <div class="text-xs text-ink-muted mt-0.5">Relatif RH</div>
                 </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-ink-muted">Peringkat US AQI CSV</span>
-                  <span id="rank-aqi-val" class="font-mono font-semibold text-amber-700 dark:text-amber-300">#3 dari 31</span>
-                </div>
+                <svg class="w-20 h-20 -rotate-90 shrink-0" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="hum-arc-fill" cx="50" cy="50" r="38" fill="none" stroke="#2f6690" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill" />
+                </svg>
+              </div>
+
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="humidity-bar" class="h-full rounded-full bg-[#2f6690] transition-all duration-700" style="width: 36%;"></div>
+              </div>
+
+              <div class="inner-box rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">
+                <span id="comp-hum-diff" class="font-mono text-ink-secondary">-5% (SBY 41%)</span>
+                <span id="rank-hum-val" class="font-mono font-bold text-sky-800 dark:text-sky-300">#1 dari 31</span>
               </div>
             </div>
 
-          </section>
+            <!-- Kartu 3: Kualitas Udara -->
+            <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5" style="--stagger-idx: 4;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-ink-secondary">Kualitas Udara</span>
+                <span id="aqi-badge" class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">Tidak Sehat</span>
+              </div>
 
+              <div class="flex items-center justify-between gap-3 my-1">
+                <div>
+                  <div id="aqi-value" class="font-mono text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums">175</div>
+                  <div class="text-xs text-ink-muted mt-0.5">US AQI Index</div>
+                </div>
+                <svg class="w-20 h-20 -rotate-90 shrink-0" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="aqi-arc-fill" cx="50" cy="50" r="38" fill="none" stroke="#ea580c" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="238.76" stroke-dashoffset="238.76" class="gauge-arc-fill" />
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="inner-box rounded-md px-2.5 py-1 flex items-center justify-between text-[11px] font-mono">
+                  <span class="text-ink-muted">PM2.5</span>
+                  <span id="aqi-pm25" class="font-semibold text-ink-primary">46.3</span>
+                </div>
+                <div class="inner-box rounded-md px-2.5 py-1 flex items-center justify-between text-[11px] font-mono">
+                  <span class="text-ink-muted">PM10</span>
+                  <span id="aqi-pm10" class="font-semibold text-ink-primary">48.7</span>
+                </div>
+              </div>
+
+              <div class="inner-box rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">
+                <span id="comp-aqi-diff" class="font-mono text-ink-secondary">+3 poin (SBY 172)</span>
+                <span id="rank-aqi-val" class="font-mono font-bold text-amber-800 dark:text-amber-300">#4 dari 31</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           TAMPILAN 3: HALAMAN LOG SISTEM (1. RESOURCE LOG & 2. LOG PIPELINE)
+           ======================================================================== -->
+      <section id="system-logs-view" class="hidden view-panel flex flex-col gap-3.5">
+        <!-- Bilah Navigasi Atas Halaman Log -->
+        <div class="stagger-item surface-card rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5" style="--stagger-idx: 0;">
+          <button id="back-from-logs-btn" type="button"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-semibold text-xs transition cursor-pointer">
+            <span>←</span>
+            <span>Kembali ke Dashboard</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="logs-run-meta" class="font-mono text-[11px] text-ink-muted hidden sm:inline">__LOGS_META__</span>
+            <button id="import-log-btn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-mono font-semibold text-[11px] transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Muat File Log</span>
+            </button>
+            <button id="copy-all-logs-btn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg inner-box hover:border-slate-400 dark:hover:border-slate-600 text-ink-primary font-mono font-semibold text-[11px] transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Salin Semua Log</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. RESOURCE LOG -->
+        <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col gap-2.5" style="--stagger-idx: 1;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-sky-600/15 text-sky-800 dark:text-sky-300 border border-sky-600/25">1</span>
+              <h2 class="font-editorial text-base font-bold text-ink-primary">Resource Log</h2>
+            </div>
+            <span id="resource-log-badge" class="font-mono text-[10.5px] px-2 py-0.5 rounded inner-box text-ink-secondary">__RESOURCE_BADGE__</span>
+          </div>
+
+          <pre id="resource-log-content" class="w-full overflow-x-auto custom-scrollbar rounded-lg p-3.5 bg-[#12151b] text-[#e2e8f0] border border-slate-800 font-mono text-[11.5px] leading-relaxed select-all">__RESOURCE_LOG__</pre>
+        </div>
+
+        <!-- 2. LOG PIPELINE -->
+        <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col gap-2.5" style="--stagger-idx: 2;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/25">2</span>
+              <h2 class="font-editorial text-base font-bold text-ink-primary">Log Pipeline</h2>
+            </div>
+            <span id="pipeline-log-badge" class="font-mono text-[10.5px] px-2 py-0.5 rounded __BADGE_CLS__">__PIPELINE_BADGE__</span>
+          </div>
+
+          <pre id="pipeline-log-content" class="w-full max-h-[420px] overflow-auto custom-scrollbar rounded-lg p-3.5 bg-[#12151b] text-[#e2e8f0] border border-slate-800 font-mono text-[11.5px] leading-relaxed select-all">__PIPELINE_LOG__</pre>
+        </div>
+
+        <!-- 3. STATUS PIPELINE -->
+        <div class="stagger-item surface-card rounded-xl p-4 sm:p-5 flex flex-col gap-2.5" style="--stagger-idx: 3;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300 border border-amber-600/25">3</span>
+              <h2 class="font-editorial text-base font-bold text-ink-primary">Status Pipeline</h2>
+            </div>
+            <span id="pipeline-status-badge" class="font-mono text-[10.5px] px-2 py-0.5 rounded __BADGE_CLS__">__STATUS_BADGE__</span>
+          </div>
+
+          <pre id="pipeline-status-content" class="w-full overflow-x-auto custom-scrollbar rounded-lg p-3.5 bg-[#12151b] text-[#e2e8f0] border border-slate-800 font-mono text-[11.5px] leading-relaxed select-all">__STATUS_LOG__</pre>
         </div>
       </section>
 
@@ -968,363 +981,243 @@
       activeTimePeriod: 'siang',
       weatherPreview: 'csv',
       selectedWilayah: 'Semua',
-      sortBy: 'name',
+      sortBy: 'wilayah',
       activeCsvFileName: '__CSV_NAME__',
       totalCsvRows: 31,
       isCustomCsv: false,
-      kecamatanList: [...SURABAYA_KECAMATAN_META],
       kecamatanSnapshots: {},
-      kecamatanPolygons: {},
-      districtPolyLayers: {},
-      districtMarkerObjs: [],
-      selectedKecamatan: SURABAYA_KECAMATAN_META[0],
-      hottestKecId: 'bubutan',
-      clockInterval: null,
+      selectedKecId: 'bubutan',
       leafletMap: null,
-      baseTileLayer: null,
-      labelTileLayer: null,
-      polygonsLayer: null,
-      markersLayer: null,
+      districtPolygons: {},
+      districtMarkers: {},
     };
 
-    const el = {
-      mapView: document.getElementById('surabaya-map-view'),
-      detailView: document.getElementById('kecamatan-detail-view'),
-      resetCsvBtn: document.getElementById('reset-csv-btn'),
-    };
+    const SURABAYA_CENTER = [-7.2745, 112.716];
+    const SURABAYA_DEFAULT_ZOOM = 11.4;
 
-    function formatTemp(tempC, decimals = 1) {
-      const val = state.unit === 'imperial' ? (tempC * 9) / 5 + 32 : tempC;
-      return Number(val.toFixed(decimals));
-    }
+    // Poligon Batas Kota Surabaya untuk Clipping Voronoi 31 Kecamatan
+    const SURABAYA_CITY_OUTER_RING = [
+      [-7.194, 112.635],
+      [-7.195, 112.742],
+      [-7.206, 112.796],
+      [-7.256, 112.812],
+      [-7.338, 112.815],
+      [-7.352, 112.762],
+      [-7.354, 112.681],
+      [-7.326, 112.625],
+      [-7.262, 112.596],
+      [-7.211, 112.602],
+    ];
 
-    function classifyWeatherParams(suhu, kelembapan, us_aqi, csvLabels = {}, isDay = 1) {
-      let rawWeather = (csvLabels.status_cuaca || '').trim();
-      let rawSuhu = (csvLabels.status_suhu || '').trim();
-
-      if (state.weatherPreview === 'hujan') {
-        rawWeather = 'Hujan Sedang';
-      } else if (state.weatherPreview === 'mendung') {
-        rawWeather = 'Mendung';
-      } else if (state.weatherPreview === 'panas') {
-        rawWeather = 'Cerah';
-        rawSuhu = 'Sangat Panas';
-      }
-
-      let status_cuaca = rawWeather || 'Cerah';
-      let weatherSceneKey = 'cerah';
-      let iconType = isDay ? 'sun' : 'moon';
-      let advice = 'Cuaca cerah di Surabaya. Gunakan tabir surya dan cukupi kebutuhan cairan tubuh.';
-
-      const lowerW = status_cuaca.toLowerCase();
-      if (lowerW.includes('petir') || lowerW.includes('badai')) {
-        weatherSceneKey = 'hujan';
-        iconType = 'storm';
-        advice = 'Waspada hujan petir. Hindari berteduh di bawah pohon tinggi atau papan reklame.';
-      } else if (lowerW.includes('hujan') || lowerW.includes('gerimis')) {
-        weatherSceneKey = 'hujan';
-        iconType = 'rain';
-        advice = 'Sedia payung atau jas hujan sebelum beraktivitas di luar ruangan.';
-      } else if (lowerW.includes('berawan') || lowerW.includes('mendung') || lowerW.includes('kabut')) {
-        weatherSceneKey = 'mendung';
-        iconType = lowerW.includes('cerah') ? (isDay ? 'partly' : 'moon-cloud') : 'cloud';
-        advice = 'Langit mendung berawan, suhu relatif teduh namun tetap jaga hidrasi.';
-      }
-
-      let status_suhu = rawSuhu;
-      if (!status_suhu) {
-        if (suhu >= 34) status_suhu = 'Sangat Panas';
-        else if (suhu >= 30) status_suhu = 'Panas';
-        else if (suhu < 26) status_suhu = 'Sejuk';
-        else status_suhu = 'Normal';
-      }
-
-      if (weatherSceneKey === 'cerah' && (suhu >= 33 || status_suhu.toLowerCase().includes('panas'))) {
-        weatherSceneKey = 'panas';
-        advice = 'Suhu sangat panas. Gunakan pelindung matahari dan perbanyak minum air mineral.';
-      }
-
-      let status_kelembapan = (csvLabels.status_kelembapan || '').trim();
-      if (!status_kelembapan) {
-        if (kelembapan < 45) status_kelembapan = 'Kering';
-        else if (kelembapan > 75) status_kelembapan = 'Lembap';
-        else status_kelembapan = 'Ideal';
-      }
-
-      let kondisi_udara = (csvLabels.kondisi_udara || '').trim();
-      if (!kondisi_udara) {
-        if (us_aqi > 200) kondisi_udara = 'Sangat Tidak Sehat';
-        else if (us_aqi > 150) kondisi_udara = 'Tidak Sehat';
-        else if (us_aqi > 100) kondisi_udara = 'Tidak Sehat Sensitif';
-        else if (us_aqi > 50) kondisi_udara = 'Sedang';
-        else kondisi_udara = 'Baik';
-      }
-
-      return { status_cuaca, status_suhu, status_kelembapan, kondisi_udara, weatherSceneKey, iconType, advice };
-    }
-
-    function applyAtmosphericScene(stageEl, fxEl, sceneKey, isNight) {
-      if (!stageEl || !fxEl) return;
-
-      stageEl.classList.remove(
-        'weather-sky-panas',
-        'weather-sky-cerah',
-        'weather-sky-mendung',
-        'weather-sky-hujan',
-        'weather-sky-malam-cerah',
-        'weather-sky-malam-mendung',
-        'weather-sky-malam-hujan'
-      );
-
-      let skyClass = 'weather-sky-cerah';
-      if (isNight) {
-        if (sceneKey === 'hujan') skyClass = 'weather-sky-malam-hujan';
-        else if (sceneKey === 'mendung') skyClass = 'weather-sky-malam-mendung';
-        else skyClass = 'weather-sky-malam-cerah';
-      } else {
-        if (sceneKey === 'hujan') skyClass = 'weather-sky-hujan';
-        else if (sceneKey === 'mendung') skyClass = 'weather-sky-mendung';
-        else if (sceneKey === 'panas') skyClass = 'weather-sky-panas';
-        else skyClass = 'weather-sky-cerah';
-      }
-      stageEl.classList.add(skyClass);
-
-      if (stageEl.id === 'overview-weather-stage') {
-        document.body.classList.remove('env-panas', 'env-cerah', 'env-mendung', 'env-hujan');
-        document.body.classList.add(`env-${sceneKey}`);
-      }
-
-      let html = '';
-
-      if (isNight && sceneKey !== 'hujan' && sceneKey !== 'mendung') {
-        const starCoords = [
-          [12, 18, 2.2], [24, 34, 1.6], [38, 15, 2.0], [52, 28, 1.5],
-          [66, 16, 2.4], [78, 32, 1.8], [88, 20, 2.1], [19, 62, 1.5],
-          [44, 54, 1.7], [71, 60, 1.6], [91, 52, 2.0],
-        ];
-        html += starCoords
-          .map(
-            ([x, y, dur], idx) =>
-              `<span class="night-star" style="left:${x}%; top:${y}%; animation-duration:${dur}s; animation-delay:${(idx * 0.25).toFixed(2)}s;"></span>`
-          )
-          .join('');
-      }
-
-      if (!isNight && (sceneKey === 'panas' || sceneKey === 'cerah')) {
-        html += `<div class="solar-halo"></div>`;
-      }
-
-      if (sceneKey === 'mendung' || sceneKey === 'hujan') {
-        html += `
-          <div class="overcast-cloud" style="top:-35px; left:4%; width:260px; height:110px; animation-duration:13s;"></div>
-          <div class="overcast-cloud" style="top:-20px; left:36%; width:320px; height:125px; animation-duration:17s; animation-delay:-4s;"></div>
-          <div class="overcast-cloud" style="top:-30px; right:2%; width:280px; height:115px; animation-duration:15s; animation-delay:-2s;"></div>
-        `;
-      }
-
-      if (sceneKey === 'hujan') {
-        const drops = Array.from({ length: 22 }, (_, i) => {
-          const left = ((i * 4.3) % 98) + 1;
-          const dur = (0.78 + (i % 5) * 0.14).toFixed(2);
-          const delay = ((i % 7) * 0.16).toFixed(2);
-          return `<span class="rain-streak" style="left:${left}%; animation-duration:${dur}s; animation-delay:-${delay}s;"></span>`;
-        }).join('');
-        html += drops;
-      }
-
-      fxEl.innerHTML = html;
-    }
-
-    function applyAdaptiveTimeTheme() {
-      let period = 'siang';
-      if (state.themeMode === 'auto') {
-        const hourStr = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Jakarta',
-          hour: 'numeric',
-          hour12: false,
-        }).format(new Date());
-        const hour = parseInt(hourStr, 10) || 12;
-        period = hour >= 6 && hour < 18 ? 'siang' : 'malam';
-      } else {
-        period = state.themeMode;
-      }
-
-      const changed = state.activeTimePeriod !== period;
-      state.activeTimePeriod = period;
-      const isNight = period === 'malam';
-
-      document.body.classList.remove('theme-siang', 'theme-malam');
-      document.body.classList.add(isNight ? 'theme-malam' : 'theme-siang');
-      document.documentElement.classList.toggle('dark', isNight);
-
-      const dotEl = document.getElementById('theme-cycle-dot');
-      const labelEl = document.getElementById('theme-cycle-label');
-      if (dotEl && labelEl) {
-        if (state.themeMode === 'auto') {
-          dotEl.className = `w-1.5 h-1.5 rounded-full ${isNight ? 'bg-sky-300' : 'bg-amber-400'}`;
-          labelEl.textContent = 'Otomatis';
-        } else if (state.themeMode === 'siang') {
-          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-          labelEl.textContent = 'Siang';
-        } else {
-          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-sky-300';
-          labelEl.textContent = 'Malam';
-        }
-      }
-
-      if (changed && Object.keys(state.kecamatanSnapshots).length > 0) {
-        renderSurabayaSummaryCards();
-        if (state.viewMode === 'detail' && state.selectedKecamatan) {
-          renderKecamatanDetailDashboard(state.selectedKecamatan, false);
-        }
-      }
-    }
-
-    function getWeatherIconSVG(type, size = 44) {
-      const s = size;
-      switch (type) {
-        case 'sun':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="32" r="14" fill="#FBBF24" stroke="#FEF08A" stroke-width="2.5"/>
-              <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
-                <line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>
-                <line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>
-                <line x1="13.6" y1="13.6" x2="17.9" y2="17.9"/><line x1="46.1" y1="46.1" x2="50.4" y2="50.4"/>
-                <line x1="50.4" y1="13.6" x2="46.1" y2="17.9"/><line x1="17.9" y1="46.1" x2="13.6" y2="50.4"/>
-              </g>
-            </svg>`;
-        case 'moon':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <path d="M44 38.5A16.5 16.5 0 0 1 25.5 20c0-3.2.9-6.2 2.5-8.7A18 18 0 1 0 52.7 36c-2.5 1.6-5.5 2.5-8.7 2.5Z" fill="#FDE68A" stroke="#FEF3C7" stroke-width="2" stroke-linejoin="round"/>
-              <circle cx="46" cy="16" r="2" fill="#FDE047"/>
-              <circle cx="52" cy="24" r="1.5" fill="#BAE6FD"/>
-            </svg>`;
-        case 'partly':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <circle cx="25" cy="24" r="10" fill="#FBBF24"/>
-              <path d="M22 46h23a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 20.3 29 8.5 8.5 0 0 0 22 46Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2"/>
-            </svg>`;
-        case 'moon-cloud':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <path d="M31 24.5A10.5 10.5 0 0 1 19.2 12.8c0-2 .6-3.9 1.6-5.5A11.5 11.5 0 1 0 36.5 23c-1.6 1-3.5 1.5-5.5 1.5Z" fill="#FDE68A"/>
-              <path d="M22 47h23a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 20.3 30 8.5 8.5 0 0 0 22 47Z" fill="#E2E8F0"/>
-            </svg>`;
-        case 'cloud':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <path d="M19 46h26a11 11 0 0 0 1.6-21.9A15 15 0 0 0 17.6 27 9.5 9.5 0 0 0 19 46Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2"/>
-            </svg>`;
-        case 'rain':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <path d="M18 39h28a10.5 10.5 0 0 0 1.5-20.9A14.5 14.5 0 0 0 17 21a9 9 0 0 0 1 18Z" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2"/>
-              <g stroke="#0284C7" stroke-width="2.5" stroke-linecap="round">
-                <line x1="23" y1="45" x2="20" y2="53"/>
-                <line x1="33" y1="45" x2="30" y2="53"/>
-                <line x1="43" y1="45" x2="40" y2="53"/>
-              </g>
-            </svg>`;
-        case 'storm':
-          return `
-            <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
-              <path d="M18 38h28a10.5 10.5 0 0 0 1.5-20.9A14.5 14.5 0 0 0 17 20a9 9 0 0 0 1 18Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
-              <path d="M33 36l-6 11h7l-3 11 11-13h-7l3-9h-5Z" fill="#F59E0B"/>
-            </svg>`;
-        default:
-          return '';
-      }
-    }
-
-    function showToast(msg) {
+    /**
+     * ============================================================================
+     * UTILITAS FORMAT, WAKTU & ADAPTASI TEMA SIANG/MALAM
+     * ============================================================================
+     */
+    function showToast(message) {
       const box = document.getElementById('toast-box');
       const txt = document.getElementById('toast-text');
       if (!box || !txt) return;
-      txt.textContent = msg;
+      txt.textContent = message;
       box.classList.remove('hidden');
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 2800);
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
     }
 
-    function spawnClickRipple(x, y) {
-      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) {
-        x = window.innerWidth * 0.42;
-        y = window.innerHeight * 0.55;
+    function formatTemp(celsiusVal, decimals = 1) {
+      const val = state.unit === 'imperial' ? (celsiusVal * 9) / 5 + 32 : celsiusVal;
+      return Number(val).toFixed(decimals);
+    }
+
+    function getSurabayaHourWIB() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          hour12: false,
+        }).formatToParts(new Date());
+        const hr = parts.find((p) => p.type === 'hour');
+        return hr ? parseInt(hr.value, 10) : new Date().getHours();
+      } catch {
+        return new Date().getHours();
       }
-      const ring = document.createElement('div');
-      ring.className = 'click-ripple-ring';
-      ring.style.left = `${x}px`;
-      ring.style.top = `${y}px`;
-      document.body.appendChild(ring);
-      setTimeout(() => ring.remove(), 750);
     }
 
-    function animateCounter(elNode, targetVal, decimals = 1, suffix = '', duration = 620) {
-      if (!elNode) return;
-      const startText = elNode.textContent.replace(/[^\d.-]/g, '');
-      const startVal = parseFloat(startText);
-      const from = Number.isFinite(startVal) ? startVal : targetVal * 0.85;
-      const startTime = performance.now();
+    function applyAdaptiveTimeTheme() {
+      const hr = getSurabayaHourWIB();
+      const autoNight = hr >= 18 || hr < 6;
+      const period =
+        state.themeMode === 'auto' ? (autoNight ? 'malam' : 'siang') : state.themeMode;
+      state.activeTimePeriod = period;
 
-      function step(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - progress, 4);
-        const current = from + (targetVal - from) * eased;
-        elNode.textContent = `${current.toFixed(decimals)}${suffix}`;
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          elNode.textContent = `${targetVal.toFixed(decimals)}${suffix}`;
+      document.body.classList.remove('theme-siang', 'theme-malam');
+      document.documentElement.classList.remove('dark');
+
+      if (period === 'malam') {
+        document.body.classList.add('theme-malam');
+        document.documentElement.classList.add('dark');
+      } else {
+        document.body.classList.add('theme-siang');
+      }
+
+      const labelEl = document.getElementById('theme-cycle-label');
+      const dotEl = document.getElementById('theme-cycle-dot');
+      if (labelEl) {
+        labelEl.textContent =
+          state.themeMode === 'auto'
+            ? `Otomatis (${period === 'malam' ? 'Malam' : 'Siang'})`
+            : period === 'malam'
+              ? 'Malam'
+              : 'Siang';
+      }
+      if (dotEl) {
+        dotEl.className =
+          period === 'malam'
+            ? 'w-1.5 h-1.5 rounded-full bg-sky-400'
+            : 'w-1.5 h-1.5 rounded-full bg-amber-600';
+      }
+    }
+
+    function startLiveClock() {
+      const updateClock = () => {
+        try {
+          const now = new Date();
+          const timeStr = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+          }).format(now);
+          const dayStr = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            weekday: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+          }).format(now);
+
+          const topClock = document.getElementById('surabaya-live-clock');
+          const detailClock = document.getElementById('hero-local-time');
+          if (topClock) topClock.textContent = `${timeStr} WIB`;
+          if (detailClock) detailClock.textContent = `${dayStr} WIB`;
+        } catch {
+          // Abaikan jika Intl tidak tersedia
         }
-      }
-      requestAnimationFrame(step);
-    }
-
-    function setArcProgress(arcEl, fraction) {
-      if (!arcEl) return;
-      const maxLen = 238.76;
-      const clamped = Math.max(0.04, Math.min(1, fraction));
-      arcEl.style.strokeDashoffset = (maxLen * (1 - clamped)).toFixed(2);
+      };
+      updateClock();
+      setInterval(updateClock, 15000);
     }
 
     /**
      * ============================================================================
-     * PARSER & LOADER CSV (__CSV_NAME__)
+     * KLASIFIKASI CUACA, IKON SVG & EFEK ATMOSFER
      * ============================================================================
      */
-    function splitCSVLine(line) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
+    function classifyWeatherParams(suhu, kelembapan, usAqi, rawRow = {}, isDay = 1) {
+      const preview = state.weatherPreview;
+      let statusCuaca = rawRow.status_cuaca || 'Cerah';
+      let statusSuhu = rawRow.status_suhu || (suhu >= 35 ? 'Sangat Panas' : suhu >= 32 ? 'Panas' : 'Hangat');
+      let statusKelembapan =
+        rawRow.status_kelembapan ||
+        (kelembapan < 45 ? 'Kering' : kelembapan <= 70 ? 'Ideal' : 'Lembap');
+      let kondisiUdara =
+        rawRow.kondisi_udara ||
+        (usAqi <= 50 ? 'Baik' : usAqi <= 100 ? 'Sedang' : usAqi <= 150 ? 'Sensitif' : 'Tidak Sehat');
+
+      if (preview === 'panas') {
+        statusCuaca = 'Cerah Terik';
+        statusSuhu = 'Sangat Panas';
+      } else if (preview === 'mendung') {
+        statusCuaca = 'Mendung Berawan';
+      } else if (preview === 'hujan') {
+        statusCuaca = 'Hujan Ringan';
       }
-      result.push(current.trim());
-      return result;
+
+      const lower = statusCuaca.toLowerCase();
+      let iconType = isDay ? 'sun' : 'moon';
+      if (lower.includes('hujan') || lower.includes('gerimis') || lower.includes('petir')) {
+        iconType = 'rain';
+      } else if (lower.includes('mendung') || lower.includes('berawan') || lower.includes('kabur')) {
+        iconType = 'cloud';
+      }
+
+      return {
+        status_cuaca: statusCuaca,
+        status_suhu: statusSuhu,
+        status_kelembapan: statusKelembapan,
+        kondisi_udara: kondisiUdara,
+        iconType,
+      };
     }
 
-    function normalizeKecName(name) {
-      return String(name || '')
+    function getWeatherIconSVG(type, size = 44) {
+      if (type === 'rain') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+          <path d="M14 30h21a8 8 0 0 0 .8-15.96A11 11 0 0 0 14.5 11.5 8.5 8.5 0 0 0 14 30Z" fill="#64748b"/>
+          <path d="M17 34l-2 6M24 34l-2 6M31 34l-2 6" stroke="#2f6690" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'cloud') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+          <circle cx="17" cy="18" r="7" fill="#d97706" opacity="0.85"/>
+          <path d="M14 34h21a8 8 0 0 0 .8-15.96A11 11 0 0 0 14.5 15.5 8.5 8.5 0 0 0 14 34Z" fill="#94a3b8"/>
+        </svg>`;
+      }
+      if (type === 'moon') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+          <path d="M33.5 31.2A13.5 13.5 0 0 1 16.8 14.5a13.5 13.5 0 1 0 16.7 16.7Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="9.5" fill="#d97706"/>
+        <path d="M24 6v4M24 38v4M6 24h4M38 24h4M11.3 11.3l2.8 2.8M33.9 33.9l2.8 2.8M36.7 11.3l-2.8 2.8M14.1 33.9l-2.8 2.8" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderWeatherFxInto(containerId, scene, isNight) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
+      if (scene === 'hujan') {
+        const drops = Array.from({ length: 14 }, (_, i) => {
+          const left = ((i * 7.3) % 96) + 2;
+          const delay = ((i * 0.23) % 1.4).toFixed(2);
+          const dur = (0.95 + (i % 4) * 0.18).toFixed(2);
+          return `<span class="rain-streak" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
+        }).join('');
+        el.innerHTML = drops;
+        return;
+      }
+
+      if (scene === 'mendung') {
+        el.innerHTML = `
+          <div class="overcast-cloud" style="top:-20px;left:5%;width:220px;height:95px;"></div>
+          <div class="overcast-cloud" style="top:15px;right:8%;width:250px;height:105px;animation-delay:-6s;"></div>
+        `;
+        return;
+      }
+
+      if (isNight) {
+        const stars = Array.from({ length: 16 }, (_, i) => {
+          const top = ((i * 17) % 82) + 8;
+          const left = ((i * 23) % 92) + 4;
+          const dur = (2.2 + (i % 4) * 0.7).toFixed(1);
+          return `<span class="night-star" style="top:${top}%;left:${left}%;animation-duration:${dur}s;"></span>`;
+        }).join('');
+        el.innerHTML = stars;
+        return;
+      }
+
+      el.innerHTML = `<div class="solar-halo"></div>`;
+    }
+
+    /**
+     * ============================================================================
+     * PARSER CSV & AGREGASI DATA KOTA SURABAYA
+     * ============================================================================
+     */
+    function normalizeDistrictKey(str) {
+      return String(str || '')
         .toLowerCase()
-        .replace(/^kec\.?\s*/i, '')
-        .replace(/^kecamatan\s*/i, '')
+        .replace(/^kec(amatan)?\.?\s+/i, '')
         .replace(/[^a-z0-9]/g, '');
     }
 
@@ -1333,173 +1226,118 @@
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter(Boolean);
+      if (lines.length < 2) return;
 
-      if (lines.length < 2) {
-        showToast('Format CSV tidak valid atau kosong.');
-        return;
-      }
+      const delimiter = lines[0].includes(';') ? ';' : ',';
+      const headers = lines[0].split(delimiter).map((h) => h.trim().toLowerCase());
 
-      const headers = splitCSVLine(lines[0]).map((h) => h.toLowerCase().replace(/\s+/g, '_'));
-      const idxKec = headers.findIndex((h) => h.includes('kecamatan') || h === 'nama');
-      const idxSuhu = headers.findIndex((h) => h.includes('suhu') || h.includes('temp'));
-      const idxHum = headers.findIndex((h) => h.includes('kelembapan') || h.includes('humidity'));
-      const idxPm25 = headers.findIndex((h) => h.includes('pm2_5') || h.includes('pm25'));
-      const idxPm10 = headers.findIndex((h) => h.includes('pm10'));
-      const idxAqi = headers.findIndex((h) => h.includes('us_aqi') || h.includes('aqi'));
-      const idxKondisi = headers.findIndex((h) => h.includes('kondisi_udara'));
-      const idxCuaca = headers.findIndex((h) => h.includes('status_cuaca') || h === 'cuaca');
-      const idxStatusSuhu = headers.findIndex((h) => h.includes('status_suhu'));
-      const idxStatusHum = headers.findIndex((h) => h.includes('status_kelembapan'));
+      const idxOf = (names) => headers.findIndex((h) => names.includes(h));
+      const iKec = idxOf(['kecamatan', 'nama_kecamatan', 'district', 'wilayah']);
+      const iSuhu = idxOf(['suhu', 'temp', 'temperature']);
+      const iHum = idxOf(['kelembapan', 'kelembaban', 'humidity', 'hum']);
+      const iPm25 = idxOf(['pm2_5', 'pm2.5', 'pm25']);
+      const iPm10 = idxOf(['pm10', 'pm_10']);
+      const iAqi = idxOf(['us_aqi', 'aqi', 'indeks_udara']);
+      const iUdara = idxOf(['kondisi_udara', 'status_udara']);
+      const iCuaca = idxOf(['status_cuaca', 'cuaca', 'weather']);
+      const iStSuhu = idxOf(['status_suhu']);
+      const iStHum = idxOf(['status_kelembapan', 'status_kelembaban']);
 
-      if (idxKec === -1) {
-        showToast('Kolom "kecamatan" tidak ditemukan pada CSV.');
-        return;
-      }
-
-      const rowMap = {};
-      let validRows = 0;
-
-      for (let i = 1; i < lines.length; i++) {
-        const cols = splitCSVLine(lines[i]);
-        const rawName = cols[idxKec];
-        if (!rawName) continue;
-        const normKey = normalizeKecName(rawName);
-        validRows++;
-
-        rowMap[normKey] = {
-          kecamatan: rawName.replace(/^kec\.?\s*/i, '').trim(),
-          suhu: idxSuhu !== -1 && cols[idxSuhu] !== '' ? parseFloat(cols[idxSuhu]) : 35.5,
-          kelembapan: idxHum !== -1 && cols[idxHum] !== '' ? parseFloat(cols[idxHum]) : 41,
-          pm2_5: idxPm25 !== -1 && cols[idxPm25] !== '' ? parseFloat(cols[idxPm25]) : 45.0,
-          pm10: idxPm10 !== -1 && cols[idxPm10] !== '' ? parseFloat(cols[idxPm10]) : 47.5,
-          us_aqi: idxAqi !== -1 && cols[idxAqi] !== '' ? parseInt(cols[idxAqi], 10) : 170,
-          kondisi_udara: idxKondisi !== -1 ? cols[idxKondisi] : '',
-          status_cuaca: idxCuaca !== -1 ? cols[idxCuaca] : '',
-          status_suhu: idxStatusSuhu !== -1 ? cols[idxStatusSuhu] : '',
-          status_kelembapan: idxStatusHum !== -1 ? cols[idxStatusHum] : '',
-        };
-      }
-
-      state.kecamatanSnapshots = {};
-      SURABAYA_KECAMATAN_META.forEach((meta) => {
-        const normKey = normalizeKecName(meta.name);
-        const found = rowMap[normKey];
-        if (found) {
-          state.kecamatanSnapshots[meta.id] = {
-            kecamatan: meta.name,
-            suhu: Number.isFinite(found.suhu) ? Number(found.suhu.toFixed(1)) : 35.5,
-            kelembapan: Number.isFinite(found.kelembapan) ? Math.round(found.kelembapan) : 41,
-            pm2_5: Number.isFinite(found.pm2_5) ? Number(found.pm2_5.toFixed(1)) : 45.0,
-            pm10: Number.isFinite(found.pm10) ? Number(found.pm10.toFixed(1)) : 47.5,
-            us_aqi: Number.isFinite(found.us_aqi) ? Math.round(found.us_aqi) : 170,
-            kondisi_udara: found.kondisi_udara,
-            status_cuaca: found.status_cuaca,
-            status_suhu: found.status_suhu,
-            status_kelembapan: found.status_kelembapan,
-          };
-        } else {
-          state.kecamatanSnapshots[meta.id] = {
-            kecamatan: meta.name,
-            suhu: 35.6,
-            kelembapan: 41,
-            pm2_5: 45.5,
-            pm10: 48.0,
-            us_aqi: 172,
-            kondisi_udara: 'Tidak ada data',
-            status_cuaca: 'Tidak ada data',
-            status_suhu: 'Tidak ada data',
-            status_kelembapan: 'Tidak ada data',
-          };
-        }
+      const lookupByNorm = {};
+      SURABAYA_KECAMATAN_META.forEach((m) => {
+        lookupByNorm[normalizeDistrictKey(m.name)] = m;
       });
 
-      state.activeCsvFileName = fileName;
-      state.totalCsvRows = validRows || 31;
-      state.isCustomCsv = isCustom;
+      const nextSnapshots = { ...state.kecamatanSnapshots };
+      let loadedCount = 0;
 
-      const csvLabel = document.getElementById('active-csv-label');
-      if (csvLabel) csvLabel.textContent = fileName;
-      if (el.resetCsvBtn) {
-        el.resetCsvBtn.classList.toggle('hidden', !isCustom);
+      for (let r = 1; r < lines.length; r++) {
+        const cols = lines[r].split(delimiter).map((c) => c.trim());
+        if (iKec < 0 || !cols[iKec]) continue;
+        const meta = lookupByNorm[normalizeDistrictKey(cols[iKec])];
+        if (!meta) continue;
+
+        const suhu = parseFloat(cols[iSuhu]);
+        const kelembapan = parseInt(cols[iHum], 10);
+        const pm25 = parseFloat(cols[iPm25]);
+        const pm10 = parseFloat(cols[iPm10]);
+        const usAqi = parseInt(cols[iAqi], 10);
+
+        nextSnapshots[meta.id] = {
+          suhu: Number.isFinite(suhu) ? suhu : 35.8,
+          kelembapan: Number.isFinite(kelembapan) ? kelembapan : 41,
+          pm2_5: Number.isFinite(pm25) ? pm25 : 46.3,
+          pm10: Number.isFinite(pm10) ? pm10 : 48.7,
+          us_aqi: Number.isFinite(usAqi) ? usAqi : 175,
+          kondisi_udara: (iUdara >= 0 && cols[iUdara]) || 'Tidak Sehat',
+          status_cuaca: (iCuaca >= 0 && cols[iCuaca]) || 'Cerah',
+          status_suhu: (iStSuhu >= 0 && cols[iStSuhu]) || 'Sangat Panas',
+          status_kelembapan: (iStHum >= 0 && cols[iStHum]) || 'Kering',
+        };
+        loadedCount++;
       }
 
-      renderSurabayaSummaryCards();
-      renderKecamatanList();
-      if (state.leafletMap) {
-        buildSurabayaDistrictPolygons();
-        renderSurabayaMapMarkers();
-      }
-      if (state.viewMode === 'detail' && state.selectedKecamatan) {
-        renderKecamatanDetailDashboard(state.selectedKecamatan, false);
-      }
-      if (isCustom) {
-        showToast(`Berhasil memuat ${validRows} baris dari "${fileName}".`);
+      if (loadedCount > 0) {
+        state.kecamatanSnapshots = nextSnapshots;
+        state.activeCsvFileName = fileName;
+        state.totalCsvRows = loadedCount;
+        state.isCustomCsv = isCustom;
+
+        const csvLabel = document.getElementById('active-csv-label');
+        const resetBtn = document.getElementById('reset-csv-btn');
+        if (csvLabel) csvLabel.textContent = fileName;
+        if (resetBtn) resetBtn.classList.toggle('hidden', !isCustom);
+
+        renderSurabayaSummaryCards();
+        renderKecamatanList();
+        if (state.viewMode === 'detail') {
+          renderKecamatanDetailDashboard(state.selectedKecId, false);
+        }
       }
     }
 
     function getSurabayaAggregates() {
-      const snaps = Object.values(state.kecamatanSnapshots);
-      if (!snaps.length) {
-        return {
-          avgTemp: 35.8,
-          avgHum: 41,
-          avgAqi: 172,
-          avgPm25: 45.4,
-          avgPm10: 47.9,
-          dominantWeather: 'Cerah',
-          dominantWeatherCount: 31,
-          hottestMeta: SURABAYA_KECAMATAN_META[0],
-          hottestSnap: { suhu: 36.8, status_suhu: 'Sangat Panas' },
-        };
-      }
+      const items = SURABAYA_KECAMATAN_META.map((meta) => ({
+        meta,
+        snap: state.kecamatanSnapshots[meta.id] || {
+          suhu: 35.8,
+          kelembapan: 41,
+          pm2_5: 46.3,
+          pm10: 48.7,
+          us_aqi: 175,
+          kondisi_udara: 'Tidak Sehat',
+          status_cuaca: 'Cerah',
+          status_suhu: 'Sangat Panas',
+          status_kelembapan: 'Kering',
+        },
+      }));
 
-      let sumTemp = 0;
-      let sumHum = 0;
-      let sumAqi = 0;
-      let sumPm25 = 0;
-      let sumPm10 = 0;
-      const weatherFreq = {};
-      let hottestMeta = SURABAYA_KECAMATAN_META[0];
-      let hottestSnap = state.kecamatanSnapshots[hottestMeta.id];
+      const n = items.length || 1;
+      const sumTemp = items.reduce((acc, x) => acc + x.snap.suhu, 0);
+      const sumHum = items.reduce((acc, x) => acc + x.snap.kelembapan, 0);
+      const sumAqi = items.reduce((acc, x) => acc + x.snap.us_aqi, 0);
+      const sumPm25 = items.reduce((acc, x) => acc + x.snap.pm2_5, 0);
+      const sumPm10 = items.reduce((acc, x) => acc + x.snap.pm10, 0);
 
-      SURABAYA_KECAMATAN_META.forEach((meta) => {
-        const s = state.kecamatanSnapshots[meta.id];
-        if (!s) return;
-        sumTemp += s.suhu;
-        sumHum += s.kelembapan;
-        sumAqi += s.us_aqi;
-        sumPm25 += s.pm2_5;
-        sumPm10 += s.pm10;
-
-        const wLabel = s.status_cuaca || 'Cerah';
-        weatherFreq[wLabel] = (weatherFreq[wLabel] || 0) + 1;
-
-        if (!hottestSnap || s.suhu > hottestSnap.suhu) {
-          hottestMeta = meta;
-          hottestSnap = s;
-        }
+      const weatherCounts = {};
+      items.forEach((x) => {
+        const w = x.snap.status_cuaca || 'Cerah';
+        weatherCounts[w] = (weatherCounts[w] || 0) + 1;
       });
+      const dominantEntry = Object.entries(weatherCounts).sort((a, b) => b[1] - a[1])[0] || ['Cerah', n];
 
-      const n = snaps.length;
-      let dominantWeather = 'Cerah';
-      let dominantWeatherCount = 0;
-      Object.entries(weatherFreq).forEach(([k, count]) => {
-        if (count > dominantWeatherCount) {
-          dominantWeather = k;
-          dominantWeatherCount = count;
-        }
-      });
+      const top5Hottest = [...items].sort((a, b) => b.snap.suhu - a.snap.suhu).slice(0, 5);
 
       return {
         avgTemp: sumTemp / n,
         avgHum: Math.round(sumHum / n),
         avgAqi: Math.round(sumAqi / n),
-        avgPm25: sumPm25 / n,
-        avgPm10: sumPm10 / n,
-        dominantWeather,
-        dominantWeatherCount,
-        hottestMeta,
-        hottestSnap,
+        avgPm25: (sumPm25 / n).toFixed(1),
+        avgPm10: (sumPm10 / n).toFixed(1),
+        dominantWeather: dominantEntry[0],
+        dominantCount: dominantEntry[1],
+        totalCount: n,
+        top5Hottest,
       };
     }
 
@@ -1507,9 +1345,8 @@
       const agg = getSurabayaAggregates();
       const isNight = state.activeTimePeriod === 'malam';
       const unitSym = state.unit === 'imperial' ? '°F' : '°';
-      state.hottestKecId = agg.hottestMeta.id;
 
-      const classifiedOverview = classifyWeatherParams(
+      const classified = classifyWeatherParams(
         agg.avgTemp,
         agg.avgHum,
         agg.avgAqi,
@@ -1517,117 +1354,219 @@
         isNight ? 0 : 1
       );
 
+      // 1. Kartu Cuaca Dominan
       const domTempEl = document.getElementById('sby-dominant-temp');
       const domWeatherEl = document.getElementById('sby-dominant-weather');
       const domCountEl = document.getElementById('sby-dominant-count');
       const inlineHumEl = document.getElementById('sby-inline-hum');
-      const inlineHumStatusEl = document.getElementById('sby-inline-hum-status');
-      const overviewIconEl = document.getElementById('sby-overview-weather-icon');
+      const inlineHumStEl = document.getElementById('sby-inline-hum-status');
+      const iconEl = document.getElementById('sby-overview-weather-icon');
+      const taglineEl = document.getElementById('sby-weather-tagline');
 
       if (domTempEl) domTempEl.textContent = `${formatTemp(agg.avgTemp, 1)}${unitSym}`;
-      if (domWeatherEl) domWeatherEl.textContent = classifiedOverview.status_cuaca;
-      if (domCountEl) domCountEl.textContent = `${agg.dominantWeatherCount}/${SURABAYA_KECAMATAN_META.length} Kec`;
+      if (domWeatherEl) domWeatherEl.textContent = classified.status_cuaca;
+      if (domCountEl) domCountEl.textContent = `${agg.dominantCount}/${agg.totalCount} Kec`;
       if (inlineHumEl) inlineHumEl.textContent = `${agg.avgHum}%`;
-      if (inlineHumStatusEl) inlineHumStatusEl.textContent = classifiedOverview.status_kelembapan;
-      if (overviewIconEl) overviewIconEl.innerHTML = getWeatherIconSVG(classifiedOverview.iconType, 46);
+      if (inlineHumStEl) inlineHumStEl.textContent = classified.status_kelembapan;
+      if (iconEl) iconEl.innerHTML = getWeatherIconSVG(classified.iconType, 46);
 
-      applyAtmosphericScene(
-        document.getElementById('overview-weather-stage'),
-        document.getElementById('overview-weather-fx'),
-        classifiedOverview.weatherSceneKey,
-        isNight
-      );
+      if (taglineEl) {
+        const desc =
+          classified.iconType === 'rain'
+            ? 'Hujan terpantau di sejumlah wilayah'
+            : classified.iconType === 'cloud'
+              ? 'Awan mendung menyelimuti kota'
+              : 'Langit cerah merata';
+        taglineEl.innerHTML = `${desc} • Kelembapan rata-rata <strong id="sby-inline-hum">${agg.avgHum}%</strong> (<span id="sby-inline-hum-status">${classified.status_kelembapan}</span>)`;
+      }
 
-      const avgAqiEl = document.getElementById('sby-avg-aqi');
+      // Panggung Atmosfer Overview
+      const stage = document.getElementById('overview-weather-stage');
+      if (stage) {
+        stage.classList.remove(
+          'weather-sky-panas',
+          'weather-sky-cerah',
+          'weather-sky-mendung',
+          'weather-sky-hujan',
+          'weather-sky-malam-cerah',
+          'weather-sky-malam-mendung',
+          'weather-sky-malam-hujan'
+        );
+        const scene =
+          classified.iconType === 'rain'
+            ? 'hujan'
+            : classified.iconType === 'cloud'
+              ? 'mendung'
+              : agg.avgTemp >= 34
+                ? 'panas'
+                : 'cerah';
+        stage.classList.add(isNight ? `weather-sky-malam-${scene === 'panas' ? 'cerah' : scene}` : `weather-sky-${scene}`);
+        renderWeatherFxInto('overview-weather-fx', scene, isNight);
+      }
+
+      // 2. Kartu Indeks Udara
+      const aqiEl = document.getElementById('sby-avg-aqi');
       const aqiStatusEl = document.getElementById('sby-aqi-status');
       const aqiMarkerEl = document.getElementById('sby-aqi-marker');
-      const avgPm25El = document.getElementById('sby-avg-pm25');
-      const avgPm10El = document.getElementById('sby-avg-pm10');
+      const pm25El = document.getElementById('sby-avg-pm25');
+      const pm10El = document.getElementById('sby-avg-pm10');
 
-      if (avgAqiEl) avgAqiEl.textContent = agg.avgAqi;
-      if (aqiStatusEl) aqiStatusEl.textContent = classifiedOverview.kondisi_udara;
+      if (aqiEl) aqiEl.textContent = agg.avgAqi;
+      if (aqiStatusEl) {
+        aqiStatusEl.textContent =
+          agg.avgAqi <= 50 ? 'Baik' : agg.avgAqi <= 100 ? 'Sedang' : agg.avgAqi <= 150 ? 'Sensitif' : 'Tidak Sehat';
+      }
       if (aqiMarkerEl) {
-        const pct = Math.max(4, Math.min(96, (agg.avgAqi / 300) * 100));
+        const pct = Math.min(94, Math.max(4, (agg.avgAqi / 300) * 100));
         aqiMarkerEl.style.left = `${pct}%`;
       }
-      if (avgPm25El) avgPm25El.textContent = agg.avgPm25.toFixed(1);
-      if (avgPm10El) avgPm10El.textContent = agg.avgPm10.toFixed(1);
+      if (pm25El) pm25El.textContent = agg.avgPm25;
+      if (pm10El) pm10El.textContent = agg.avgPm10;
 
-      const hotNameEl = document.getElementById('sby-hottest-name');
-      const hotRegionEl = document.getElementById('sby-hottest-region');
-      const hotTempEl = document.getElementById('sby-hottest-temp');
-      const hotStatusEl = document.getElementById('sby-hottest-status');
+      // 3. Kartu 5 Titik Terpanas
+      const top5ListEl = document.getElementById('sby-top5-hottest-list');
+      if (top5ListEl) {
+        top5ListEl.innerHTML = agg.top5Hottest
+          .map((item, idx) => {
+            const tVal = `${formatTemp(item.snap.suhu, 1)}${unitSym}`;
+            return `
+              <button type="button" data-top5-kec="${item.meta.id}"
+                class="w-full inner-box hover:border-amber-500/50 rounded-md px-2.5 py-1 flex items-center justify-between text-xs transition cursor-pointer group">
+                <span class="inline-flex items-center gap-1.5 truncate">
+                  <span class="font-mono text-[10px] font-bold ${idx === 0 ? 'text-amber-700 dark:text-amber-300' : 'text-ink-muted'}">#${idx + 1}</span>
+                  <span class="font-semibold text-ink-primary group-hover:text-amber-700 dark:group-hover:text-amber-300 truncate">${item.meta.name}</span>
+                </span>
+                <span class="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0">${tVal} →</span>
+              </button>
+            `;
+          })
+          .join('');
 
-      if (hotNameEl) hotNameEl.textContent = `Kec. ${agg.hottestMeta.name}`;
-      if (hotRegionEl) hotRegionEl.textContent = `Surabaya ${agg.hottestMeta.wilayah}`;
-      if (hotTempEl) hotTempEl.textContent = `${formatTemp(agg.hottestSnap.suhu, 1)}${unitSym}`;
-      if (hotStatusEl) hotStatusEl.textContent = agg.hottestSnap.status_suhu || 'Sangat Panas';
+        top5ListEl.querySelectorAll('button[data-top5-kec]').forEach((btn) => {
+          const kecId = btn.getAttribute('data-top5-kec');
+          btn.addEventListener('mouseenter', () => highlightDistrictOnMap(kecId, true));
+          btn.addEventListener('mouseleave', () => highlightDistrictOnMap(kecId, false));
+          btn.addEventListener('click', (evt) => openKecamatanDetail(kecId, evt));
+        });
+      }
     }
 
     /**
      * ============================================================================
-     * PETA LEAFLET INTERAKTIF KOTA SURABAYA (31 KECAMATAN)
+     * PETA LEAFLET & POLIGON VORONOI 31 KECAMATAN SURABAYA
      * ============================================================================
      */
-    const SURABAYA_LAND_ENVELOPE = [
-      [-7.196, 112.592],
-      [-7.196, 112.752],
-      [-7.214, 112.796],
-      [-7.256, 112.808],
-      [-7.349, 112.804],
-      [-7.352, 112.675],
-      [-7.318, 112.592],
-    ];
+    function clipPolygonHalfPlane(poly, pA, pB) {
+      // Menjaga sisi titik yang lebih dekat ke pA dibandingkan pB
+      const midX = (pA[0] + pB[0]) / 2;
+      const midY = (pA[1] + pB[1]) / 2;
+      const nx = pA[0] - pB[0];
+      const ny = pA[1] - pB[1];
+      const inside = (pt) => (pt[0] - midX) * nx + (pt[1] - midY) * ny >= 0;
 
-    function getTempColor(suhu) {
-      if (suhu >= 36.2) return '#c26d2d';
-      if (suhu >= 35.5) return '#c28b2c';
-      if (suhu >= 34.8) return '#2f6690';
-      return '#4a82a8';
-    }
-
-    function clipPolygonHalfPlane(poly, a, b, c) {
-      if (!poly || !poly.length) return [];
       const out = [];
       for (let i = 0; i < poly.length; i++) {
-        const curr = poly[i];
+        const cur = poly[i];
         const prev = poly[(i + poly.length - 1) % poly.length];
-        const dCurr = a * curr[1] + b * curr[0] - c;
-        const dPrev = a * prev[1] + b * prev[0] - c;
+        const curIn = inside(cur);
+        const prevIn = inside(prev);
 
-        if (dCurr <= 0) {
-          if (dPrev > 0) {
-            const t = dPrev / (dPrev - dCurr);
-            out.push([
-              prev[0] + t * (curr[0] - prev[0]),
-              prev[1] + t * (curr[1] - prev[1]),
-            ]);
-          }
-          out.push(curr);
-        } else if (dPrev <= 0) {
-          const t = dPrev / (dPrev - dCurr);
-          out.push([
-            prev[0] + t * (curr[0] - prev[0]),
-            prev[1] + t * (curr[1] - prev[1]),
-          ]);
+        if (curIn !== prevIn) {
+          const dPrev = (prev[0] - midX) * nx + (prev[1] - midY) * ny;
+          const dCur = (cur[0] - midX) * nx + (cur[1] - midY) * ny;
+          const t = dPrev / (dPrev - dCur || 1e-9);
+          out.push([prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])]);
         }
+        if (curIn) out.push(cur);
       }
       return out;
     }
 
-    function computeVoronoiDistrictPolygons() {
-      SURABAYA_KECAMATAN_META.forEach((site) => {
-        let cell = SURABAYA_LAND_ENVELOPE.map((p) => [...p]);
-        SURABAYA_KECAMATAN_META.forEach((other) => {
-          if (site.id === other.id) return;
-          const a = other.lon - site.lon;
-          const b = other.lat - site.lat;
-          const midLon = (site.lon + other.lon) / 2;
-          const midLat = (site.lat + other.lat) / 2;
-          const c = a * midLon + b * midLat;
-          cell = clipPolygonHalfPlane(cell, a, b, c);
-        });
-        state.kecamatanPolygons[site.id] = cell;
+    function computeDistrictVoronoiPolygon(targetMeta) {
+      let cell = SURABAYA_CITY_OUTER_RING.map((p) => [p[0], p[1]]);
+      const pA = [targetMeta.lat, targetMeta.lon];
+      for (const other of SURABAYA_KECAMATAN_META) {
+        if (other.id === targetMeta.id) continue;
+        cell = clipPolygonHalfPlane(cell, pA, [other.lat, other.lon]);
+        if (cell.length < 3) break;
+      }
+      return cell;
+    }
+
+    function highlightDistrictOnMap(kecId, active) {
+      const poly = state.districtPolygons[kecId];
+      const marker = state.districtMarkers[kecId];
+
+      if (poly) {
+        poly.setStyle(
+          active
+            ? {
+                color: '#f59e0b',
+                weight: 2.2,
+                opacity: 0.95,
+                fillColor: '#f59e0b',
+                fillOpacity: 0.28,
+              }
+            : {
+                color: '#ffffff',
+                weight: 1.0,
+                opacity: 0.45,
+                fillColor: '#ffffff',
+                fillOpacity: 0.05,
+              }
+        );
+        if (active && poly.bringToFront) poly.bringToFront();
+      }
+
+      if (marker) {
+        const el = marker.getElement();
+        const badge = el && el.querySelector('.kec-name-badge');
+        if (badge) badge.classList.toggle('is-hovered', active);
+      }
+    }
+
+    function updateMarkerCollisionVisibility() {
+      if (!state.leafletMap) return;
+      const placedRects = [];
+      const priorityOrder = [...SURABAYA_KECAMATAN_META].sort((a, b) => {
+        const tA = (state.kecamatanSnapshots[a.id] || { suhu: 0 }).suhu;
+        const tB = (state.kecamatanSnapshots[b.id] || { suhu: 0 }).suhu;
+        return tB - tA;
+      });
+
+      priorityOrder.forEach((meta) => {
+        const marker = state.districtMarkers[meta.id];
+        if (!marker) return;
+        const el = marker.getElement();
+        const badge = el && el.querySelector('.kec-name-badge');
+        if (!badge) return;
+
+        const pt = state.leafletMap.latLngToContainerPoint([meta.lat, meta.lon]);
+        const w = Math.max(58, meta.name.length * 6.2 + 16);
+        const h = 20;
+        const rect = {
+          left: pt.x - w / 2 - 3,
+          right: pt.x + w / 2 + 3,
+          top: pt.y - h / 2 - 2,
+          bottom: pt.y + h / 2 + 2,
+        };
+
+        const overlaps = placedRects.some(
+          (r) =>
+            !(
+              rect.right < r.left ||
+              rect.left > r.right ||
+              rect.bottom < r.top ||
+              rect.top > r.bottom
+            )
+        );
+
+        if (overlaps) {
+          badge.classList.add('is-hidden-collision');
+        } else {
+          badge.classList.remove('is-hidden-collision');
+          placedRects.push(rect);
+        }
       });
     }
 
@@ -1635,177 +1574,70 @@
       const mapEl = document.getElementById('surabaya-leaflet-map');
       if (!mapEl || typeof L === 'undefined') return;
 
-      state.leafletMap = L.map('surabaya-leaflet-map', {
-        center: [-7.272, 112.712],
-        zoom: 11.4,
-        zoomSnap: 0.25,
-        zoomDelta: 0.5,
+      const map = L.map('surabaya-leaflet-map', {
+        center: SURABAYA_CENTER,
+        zoom: SURABAYA_DEFAULT_ZOOM,
+        zoomSnap: 0.2,
+        zoomControl: false,
         attributionControl: false,
       });
 
-      state.baseTileLayer = L.tileLayer(
+      L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         { maxZoom: 18 }
-      ).addTo(state.leafletMap);
+      ).addTo(map);
 
-      state.labelTileLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 18, opacity: 0.5 }
-      ).addTo(state.leafletMap);
-
-      state.polygonsLayer = L.layerGroup().addTo(state.leafletMap);
-      state.markersLayer = L.layerGroup().addTo(state.leafletMap);
-
-      computeVoronoiDistrictPolygons();
-      buildSurabayaDistrictPolygons();
-      renderSurabayaMapMarkers();
-
-      state.leafletMap.on('zoomend moveend', updateMarkerCollisionVisibility);
-      setTimeout(updateMarkerCollisionVisibility, 120);
-    }
-
-    function buildSurabayaDistrictPolygons() {
-      if (!state.polygonsLayer) return;
-      state.polygonsLayer.clearLayers();
-      state.districtPolyLayers = {};
+      state.leafletMap = map;
 
       SURABAYA_KECAMATAN_META.forEach((meta) => {
-        const coords = state.kecamatanPolygons[meta.id];
-        if (!coords || coords.length < 3) return;
-        const snap = state.kecamatanSnapshots[meta.id] || { suhu: 35.8 };
-        const fillCol = getTempColor(snap.suhu);
+        const cell = computeDistrictVoronoiPolygon(meta);
+        if (cell.length >= 3) {
+          const poly = L.polygon(cell, {
+            color: '#ffffff',
+            weight: 1.0,
+            opacity: 0.45,
+            fillColor: '#ffffff',
+            fillOpacity: 0.05,
+            className: 'district-poly-path',
+          }).addTo(map);
 
-        const poly = L.polygon(coords, {
-          color: '#ffffff',
-          weight: 1.15,
-          opacity: 0.65,
-          fillColor: fillCol,
-          fillOpacity: 0.28,
-          className: 'district-poly-path',
-        });
-
-        poly.on('mouseover', () => highlightDistrictOnMap(meta.id, true));
-        poly.on('mouseout', () => highlightDistrictOnMap(meta.id, false));
-        poly.on('click', (e) => {
-          const origEvt = e && e.originalEvent ? e.originalEvent : null;
-          openKecamatanDetail(meta.id, origEvt);
-        });
-
-        poly.addTo(state.polygonsLayer);
-        state.districtPolyLayers[meta.id] = poly;
-      });
-    }
-
-    function renderSurabayaMapMarkers() {
-      if (!state.markersLayer) return;
-      state.markersLayer.clearLayers();
-      state.districtMarkerObjs = [];
-
-      SURABAYA_KECAMATAN_META.forEach((meta) => {
-        const snap = state.kecamatanSnapshots[meta.id] || { suhu: 35.8 };
-        const dotColor = getTempColor(snap.suhu);
+          poly.on('mouseover', () => highlightDistrictOnMap(meta.id, true));
+          poly.on('mouseout', () => highlightDistrictOnMap(meta.id, false));
+          poly.on('click', (e) => openKecamatanDetail(meta.id, e.originalEvent));
+          state.districtPolygons[meta.id] = poly;
+        }
 
         const icon = L.divIcon({
           className: 'kec-name-marker-wrapper',
-          iconSize: [110, 24],
-          iconAnchor: [55, 12],
-          html: `
-            <div class="kec-name-badge" data-kec-badge="${meta.id}">
-              <span class="status-dot" style="background:${dotColor};"></span>
-              <span>${meta.name}</span>
-            </div>
-          `,
+          html: `<div class="kec-name-badge" data-kec-badge="${meta.id}">
+                   <span class="status-dot bg-sky-400"></span>
+                   <span>${meta.name}</span>
+                 </div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
         });
 
-        const marker = L.marker([meta.lat, meta.lon], {
-          icon,
-          keyboard: false,
-        });
-
+        const marker = L.marker([meta.lat, meta.lon], { icon }).addTo(map);
         marker.on('add', () => {
-          const elNode = marker.getElement();
-          if (!elNode) return;
-          const badge = elNode.querySelector('.kec-name-badge');
-          if (!badge) return;
-          badge.addEventListener('mouseenter', () => highlightDistrictOnMap(meta.id, true));
-          badge.addEventListener('mouseleave', () => highlightDistrictOnMap(meta.id, false));
-          badge.addEventListener('click', (evt) => {
-            evt.stopPropagation();
-            openKecamatanDetail(meta.id, evt);
-          });
+          const el = marker.getElement();
+          const badge = el && el.querySelector('.kec-name-badge');
+          if (badge) {
+            badge.addEventListener('mouseenter', () => highlightDistrictOnMap(meta.id, true));
+            badge.addEventListener('mouseleave', () => highlightDistrictOnMap(meta.id, false));
+            badge.addEventListener('click', (evt) => openKecamatanDetail(meta.id, evt));
+          }
         });
 
-        marker.addTo(state.markersLayer);
-        state.districtMarkerObjs.push({ id: meta.id, meta, marker });
+        state.districtMarkers[meta.id] = marker;
       });
 
-      setTimeout(updateMarkerCollisionVisibility, 60);
-    }
-
-    function updateMarkerCollisionVisibility() {
-      if (!state.leafletMap || !state.districtMarkerObjs.length) return;
-      const zoom = state.leafletMap.getZoom();
-      const minDist = zoom >= 13.5 ? 28 : zoom >= 12.2 ? 44 : 58;
-      const placed = [];
-
-      state.districtMarkerObjs.forEach(({ id, meta, marker }) => {
-        const elNode = marker.getElement();
-        if (!elNode) return;
-        const badge = elNode.querySelector('.kec-name-badge');
-        if (!badge) return;
-
-        const pt = state.leafletMap.latLngToContainerPoint([meta.lat, meta.lon]);
-        const collides = placed.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < minDist);
-
-        if (collides) {
-          badge.classList.add('is-hidden-collision');
-        } else {
-          badge.classList.remove('is-hidden-collision');
-          placed.push(pt);
-        }
-      });
-    }
-
-    function highlightDistrictOnMap(kecId, isHover) {
-      const poly = state.districtPolyLayers[kecId];
-      const snap = state.kecamatanSnapshots[kecId] || { suhu: 35.8 };
-
-      if (poly) {
-        if (isHover) {
-          poly.setStyle({
-            weight: 2.6,
-            color: '#fef08a',
-            opacity: 1,
-            fillColor: '#38bdf8',
-            fillOpacity: 0.45,
-          });
-          poly.bringToFront();
-        } else {
-          poly.setStyle({
-            weight: 1.15,
-            color: '#ffffff',
-            opacity: 0.65,
-            fillColor: getTempColor(snap.suhu),
-            fillOpacity: 0.28,
-          });
-        }
-      }
-
-      const badge = document.querySelector(`[data-kec-badge="${kecId}"]`);
-      if (badge) {
-        if (isHover) {
-          badge.classList.add('is-hovered');
-          badge.classList.remove('is-hidden-collision');
-        } else {
-          badge.classList.remove('is-hovered');
-          updateMarkerCollisionVisibility();
-        }
-      }
+      map.on('zoomend moveend', updateMarkerCollisionVisibility);
+      setTimeout(updateMarkerCollisionVisibility, 120);
     }
 
     /**
      * ============================================================================
-     * TABEL OBSERVASI 31 KECAMATAN
+     * TABEL OBSERVASI 31 KECAMATAN (TERURUT MENYATU BERDASARKAN WILAYAH)
      * ============================================================================
      */
     function renderKecamatanList() {
@@ -1814,8 +1646,24 @@
 
       const isNight = state.activeTimePeriod === 'malam';
       const unitSym = state.unit === 'imperial' ? '°F' : '°';
+      const wilayahOrder = { Pusat: 1, Utara: 2, Timur: 3, Selatan: 4, Barat: 5 };
 
-      tbody.innerHTML = SURABAYA_KECAMATAN_META.map((meta) => {
+      const sortedMetaList = [...SURABAYA_KECAMATAN_META];
+      if (state.sortBy === 'temp-desc') {
+        sortedMetaList.sort((a, b) => {
+          const tempA = (state.kecamatanSnapshots[a.id] || { suhu: 0 }).suhu;
+          const tempB = (state.kecamatanSnapshots[b.id] || { suhu: 0 }).suhu;
+          return tempB - tempA;
+        });
+      } else {
+        sortedMetaList.sort((a, b) => {
+          const wDiff = (wilayahOrder[a.wilayah] || 99) - (wilayahOrder[b.wilayah] || 99);
+          if (wDiff !== 0) return wDiff;
+          return a.name.localeCompare(b.name, 'id');
+        });
+      }
+
+      tbody.innerHTML = sortedMetaList.map((meta, idx) => {
         const snap = state.kecamatanSnapshots[meta.id] || {
           suhu: 35.8,
           kelembapan: 41,
@@ -1842,12 +1690,16 @@
             ? 'bg-orange-400/20 text-orange-800 dark:text-orange-200 border border-orange-400/35'
             : 'bg-amber-400/25 text-amber-800 dark:text-amber-200 border border-amber-400/35';
 
+        const rankBadge = state.sortBy === 'temp-desc'
+          ? `<span class="font-mono text-[10px] font-semibold mr-1.5 ${idx === 0 ? 'text-amber-700 dark:text-amber-300' : 'text-ink-muted'}">#${idx + 1}</span>`
+          : '';
+
         return `
           <tr data-kec-row="${meta.id}"
             class="group hover:bg-[#f4f2ec] dark:hover:bg-[#1e232c] cursor-pointer transition-colors">
             <td class="py-2.5 px-3">
               <div class="font-semibold text-ink-primary group-hover:text-[#2f6690] dark:group-hover:text-amber-300 transition-colors">
-                ${meta.name}
+                ${rankBadge}${meta.name}
               </div>
               <div class="text-[10.5px] text-ink-muted">Surabaya ${meta.wilayah}</div>
             </td>
@@ -1891,117 +1743,200 @@
 
     /**
      * ============================================================================
-     * TRANSISI ZOOM BESAR & LAMBAT ULTRA-SMOOTH KE DETAIL KECAMATAN
+     * TRANSISI ZOOM-IN & DETAIL TELEMETRI KECAMATAN
      * ============================================================================
      */
-    function openKecamatanDetail(kecId, triggerEvent = null) {
+    function spawnClickRipple(evt) {
+      if (!evt || typeof evt.clientX !== 'number') return;
+      const ring = document.createElement('div');
+      ring.className = 'click-ripple-ring';
+      ring.style.left = `${evt.clientX}px`;
+      ring.style.top = `${evt.clientY}px`;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 750);
+    }
+
+    function openKecamatanDetail(kecId, evt = null) {
       if (state.isTransitioning) return;
       const meta = SURABAYA_KECAMATAN_META.find((m) => m.id === kecId);
       if (!meta) return;
 
-      if (triggerEvent && typeof triggerEvent.clientX === 'number') {
-        spawnClickRipple(triggerEvent.clientX, triggerEvent.clientY);
-      }
-
-      state.selectedKecamatan = meta;
-      const selectEl = document.getElementById('quick-kecamatan-select');
-      if (selectEl) selectEl.value = meta.id;
-
-      // Jika sudah berada di halaman detail, ganti konten secara halus
-      if (state.viewMode === 'detail') {
-        const bodyEl = document.getElementById('detail-content-body');
-        if (bodyEl) {
-          bodyEl.classList.add('detail-body-switching');
-          setTimeout(() => {
-            renderKecamatanDetailDashboard(meta, true);
-            bodyEl.classList.remove('detail-body-switching');
-          }, 220);
-        } else {
-          renderKecamatanDetailDashboard(meta, true);
-        }
-        return;
-      }
-
       state.isTransitioning = true;
-      highlightDistrictOnMap(meta.id, true);
+      state.selectedKecId = kecId;
+      spawnClickRipple(evt);
 
-      if (window.scrollY > 10) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      const mapView = document.getElementById('surabaya-map-view');
+      const detailView = document.getElementById('kecamatan-detail-view');
 
-      // Zoom besar dan lambat ke titik kecamatan di peta
+      highlightDistrictOnMap(kecId, true);
       if (state.leafletMap) {
         state.leafletMap.flyTo([meta.lat, meta.lon], 14.6, {
           animate: true,
-          duration: 1.25,
-          easeLinearity: 0.18,
+          duration: 1.15,
+          easeLinearity: 0.25,
         });
       }
 
-      setTimeout(() => {
-        el.mapView.classList.remove('view-active');
-        el.mapView.classList.add('view-exiting');
-      }, 420);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       setTimeout(() => {
-        el.mapView.classList.add('hidden');
-        el.mapView.classList.remove('view-exiting');
+        if (mapView) {
+          mapView.classList.remove('view-active');
+          mapView.classList.add('view-exiting');
+        }
+      }, 280);
 
-        renderKecamatanDetailDashboard(meta, true);
-
-        el.detailView.classList.remove('hidden', 'view-active');
-        el.detailView.classList.add('view-entering');
-
-        requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (mapView) {
+          mapView.classList.add('hidden');
+          mapView.classList.remove('view-exiting');
+        }
+        renderKecamatanDetailDashboard(kecId, true);
+        if (detailView) {
+          detailView.classList.remove('hidden', 'view-active');
+          detailView.classList.add('view-entering');
           requestAnimationFrame(() => {
-            el.detailView.classList.remove('view-entering');
-            el.detailView.classList.add('view-active');
-            state.viewMode = 'detail';
-            state.isTransitioning = false;
-            highlightDistrictOnMap(meta.id, false);
+            requestAnimationFrame(() => {
+              detailView.classList.remove('view-entering');
+              detailView.classList.add('view-active');
+            });
           });
-        });
-      }, 1020);
+        }
+        state.viewMode = 'detail';
+        state.isTransitioning = false;
+      }, 880);
     }
 
     function showSurabayaMapView() {
       if (state.isTransitioning || state.viewMode === 'map') return;
       state.isTransitioning = true;
 
-      el.detailView.classList.remove('view-active');
-      el.detailView.classList.add('view-exiting');
+      const mapView = document.getElementById('surabaya-map-view');
+      const detailView = document.getElementById('kecamatan-detail-view');
+
+      if (detailView) {
+        detailView.classList.remove('view-active');
+        detailView.classList.add('view-exiting');
+      }
 
       setTimeout(() => {
-        el.detailView.classList.add('hidden');
-        el.detailView.classList.remove('view-exiting');
-
-        el.mapView.classList.remove('hidden', 'view-active');
-        el.mapView.classList.add('view-entering');
-
-        requestAnimationFrame(() => {
+        if (detailView) {
+          detailView.classList.add('hidden');
+          detailView.classList.remove('view-exiting');
+        }
+        if (mapView) {
+          mapView.classList.remove('hidden', 'view-active');
+          mapView.classList.add('view-entering');
           requestAnimationFrame(() => {
-            el.mapView.classList.remove('view-entering');
-            el.mapView.classList.add('view-active');
-            state.viewMode = 'map';
-            state.isTransitioning = false;
-
-            if (state.leafletMap) {
-              state.leafletMap.invalidateSize();
-              state.leafletMap.flyTo([-7.272, 112.712], 11.4, {
-                animate: true,
-                duration: 0.95,
-              });
-            }
+            requestAnimationFrame(() => {
+              mapView.classList.remove('view-entering');
+              mapView.classList.add('view-active');
+            });
           });
-        });
-      }, 440);
+        }
+
+        if (state.leafletMap) {
+          state.leafletMap.invalidateSize();
+          highlightDistrictOnMap(state.selectedKecId, false);
+          state.leafletMap.flyTo(SURABAYA_CENTER, SURABAYA_DEFAULT_ZOOM, {
+            animate: true,
+            duration: 1.0,
+          });
+        }
+
+        state.viewMode = 'map';
+        state.isTransitioning = false;
+      }, 450);
     }
 
-    function renderKecamatanDetailDashboard(meta, animateNumbers = true) {
+    function openSystemLogsView(evt = null) {
+      if (state.isTransitioning || state.viewMode === 'logs') return;
+      state.isTransitioning = true;
+      spawnClickRipple(evt);
+
+      const mapView = document.getElementById('surabaya-map-view');
+      const logsView = document.getElementById('system-logs-view');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (mapView) {
+        mapView.classList.remove('view-active');
+        mapView.classList.add('view-exiting');
+      }
+
+      setTimeout(() => {
+        if (mapView) {
+          mapView.classList.add('hidden');
+          mapView.classList.remove('view-exiting');
+        }
+        if (logsView) {
+          logsView.classList.remove('hidden', 'view-active');
+          logsView.classList.add('view-entering');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              logsView.classList.remove('view-entering');
+              logsView.classList.add('view-active');
+            });
+          });
+        }
+        state.viewMode = 'logs';
+        state.isTransitioning = false;
+      }, 360);
+    }
+
+    function closeSystemLogsView() {
+      if (state.isTransitioning || state.viewMode !== 'logs') return;
+      state.isTransitioning = true;
+
+      const mapView = document.getElementById('surabaya-map-view');
+      const logsView = document.getElementById('system-logs-view');
+
+      if (logsView) {
+        logsView.classList.remove('view-active');
+        logsView.classList.add('view-exiting');
+      }
+
+      setTimeout(() => {
+        if (logsView) {
+          logsView.classList.add('hidden');
+          logsView.classList.remove('view-exiting');
+        }
+        if (mapView) {
+          mapView.classList.remove('hidden', 'view-active');
+          mapView.classList.add('view-entering');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              mapView.classList.remove('view-entering');
+              mapView.classList.add('view-active');
+            });
+          });
+        }
+        if (state.leafletMap) {
+          state.leafletMap.invalidateSize();
+        }
+        state.viewMode = 'map';
+        state.isTransitioning = false;
+      }, 360);
+    }
+
+    function animateArcGauge(arcId, fraction) {
+      const arc = document.getElementById(arcId);
+      if (!arc) return;
+      const totalLen = 238.76;
+      const clamped = Math.max(0.04, Math.min(1, fraction));
+      arc.style.strokeDashoffset = totalLen;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          arc.style.strokeDashoffset = (totalLen * (1 - clamped)).toFixed(2);
+        });
+      });
+    }
+
+    function renderKecamatanDetailDashboard(kecId, animateGauges = true) {
+      const meta = SURABAYA_KECAMATAN_META.find((m) => m.id === kecId) || SURABAYA_KECAMATAN_META[0];
       const snap = state.kecamatanSnapshots[meta.id] || {
-        kecamatan: meta.name,
-        suhu: 35.8,
-        kelembapan: 41,
+        suhu: 36.8,
+        kelembapan: 36,
         pm2_5: 46.3,
         pm10: 48.7,
         us_aqi: 175,
@@ -2012,6 +1947,8 @@
       };
 
       const isNight = state.activeTimePeriod === 'malam';
+      const unitSym = state.unit === 'imperial' ? '°F' : '°';
+      const agg = getSurabayaAggregates();
       const classified = classifyWeatherParams(
         snap.suhu,
         snap.kelembapan,
@@ -2019,167 +1956,196 @@
         snap,
         isNight ? 0 : 1
       );
-      const agg = getSurabayaAggregates();
-      const unitSym = state.unit === 'imperial' ? '°F' : '°';
 
-      applyAtmosphericScene(
-        document.getElementById('detail-weather-stage'),
-        document.getElementById('detail-weather-fx'),
-        classified.weatherSceneKey,
-        isNight
-      );
-
-      document.getElementById('hero-wilayah-badge').textContent = `SURABAYA ${meta.wilayah.toUpperCase()}`;
-      document.getElementById('hero-kecamatan-name').textContent = `Kecamatan ${meta.name}`;
-      document.getElementById('hero-region-country').textContent =
-        `Kota Surabaya, Jawa Timur • ${Math.abs(meta.lat).toFixed(4)}° LS, ${meta.lon.toFixed(4)}° BT`;
-      document.getElementById('hero-condition').textContent = classified.status_cuaca;
-      document.getElementById('hero-status-suhu-badge').textContent = classified.status_suhu;
-      document.getElementById('hero-status-hum-badge').textContent = classified.status_kelembapan;
-      document.getElementById('hero-kondisi-udara-badge').textContent = classified.kondisi_udara;
-      document.getElementById('hero-weather-icon').innerHTML = getWeatherIconSVG(classified.iconType, 56);
-      document.getElementById('hero-advice').textContent = classified.advice;
-
-      const dispTemp = formatTemp(snap.suhu, 1);
-      if (animateNumbers) {
-        animateCounter(document.getElementById('hero-temp'), dispTemp, 1, unitSym, 650);
-        animateCounter(document.getElementById('card-suhu-value'), dispTemp, 1, unitSym, 650);
-        animateCounter(document.getElementById('card-kelembapan-value'), snap.kelembapan, 0, '%', 650);
-        animateCounter(document.getElementById('aqi-value'), snap.us_aqi, 0, '', 650);
-      } else {
-        document.getElementById('hero-temp').textContent = `${dispTemp}${unitSym}`;
-        document.getElementById('card-suhu-value').textContent = `${dispTemp}${unitSym}`;
-        document.getElementById('card-kelembapan-value').textContent = `${snap.kelembapan}%`;
-        document.getElementById('aqi-value').textContent = snap.us_aqi;
+      // Update Dropdown Kecamatan
+      const selectEl = document.getElementById('quick-kecamatan-select');
+      if (selectEl) {
+        if (selectEl.options.length !== SURABAYA_KECAMATAN_META.length) {
+          selectEl.innerHTML = SURABAYA_KECAMATAN_META.map(
+            (m) => `<option value="${m.id}">Kecamatan ${m.name}</option>`
+          ).join('');
+        }
+        selectEl.value = meta.id;
       }
 
-      document.getElementById('card-status-suhu').textContent = classified.status_suhu;
-      document.getElementById('card-suhu-unit').textContent = state.unit === 'imperial' ? 'Fahrenheit' : 'Celcius';
-      document.getElementById('card-status-kelembapan').textContent = classified.status_kelembapan;
-      document.getElementById('aqi-badge').textContent = classified.kondisi_udara;
-      document.getElementById('aqi-pm25').textContent = snap.pm2_5;
-      document.getElementById('aqi-pm10').textContent = snap.pm10;
+      // Hero Card Detail
+      const wilayahEl = document.getElementById('hero-wilayah-badge');
+      const nameEl = document.getElementById('hero-kecamatan-name');
+      const regionEl = document.getElementById('hero-region-country');
+      const tempEl = document.getElementById('hero-temp');
+      const condEl = document.getElementById('hero-condition');
+      const sSuhuEl = document.getElementById('hero-status-suhu-badge');
+      const sHumEl = document.getElementById('hero-status-hum-badge');
+      const sAirEl = document.getElementById('hero-kondisi-udara-badge');
+      const iconEl = document.getElementById('hero-weather-icon');
+      const adviceEl = document.getElementById('hero-advice');
 
-      // Set Gauge Arcs & Bars
-      const tempRatio = Math.max(0.05, Math.min(1, (snap.suhu - 24) / 16));
-      setArcProgress(document.getElementById('suhu-arc-fill'), tempRatio);
-      document.getElementById('suhu-indicator').style.left = `${Math.round(tempRatio * 100)}%`;
+      if (wilayahEl) wilayahEl.textContent = `SURABAYA ${meta.wilayah.toUpperCase()}`;
+      if (nameEl) nameEl.textContent = `Kecamatan ${meta.name}`;
+      if (regionEl) {
+        regionEl.textContent = `Kota Surabaya, Jawa Timur • ${Math.abs(meta.lat).toFixed(4)}° LS, ${meta.lon.toFixed(4)}° BT`;
+      }
+      if (tempEl) tempEl.textContent = `${formatTemp(snap.suhu, 1)}${unitSym}`;
+      if (condEl) condEl.textContent = classified.status_cuaca;
+      if (sSuhuEl) sSuhuEl.textContent = classified.status_suhu;
+      if (sHumEl) sHumEl.textContent = classified.status_kelembapan;
+      if (sAirEl) sAirEl.textContent = classified.kondisi_udara;
+      if (iconEl) iconEl.innerHTML = getWeatherIconSVG(classified.iconType, 56);
 
-      const humRatio = Math.max(0.05, Math.min(1, snap.kelembapan / 100));
-      setArcProgress(document.getElementById('hum-arc-fill'), humRatio);
-      document.getElementById('humidity-bar').style.width = `${snap.kelembapan}%`;
+      if (adviceEl) {
+        if (classified.iconType === 'rain') {
+          adviceEl.textContent = 'Terpantau hujan di wilayah ini. Siapkan payung atau jas hujan saat beraktivitas di luar ruangan.';
+        } else if (snap.suhu >= 35.5) {
+          adviceEl.textContent = 'Suhu udara sangat terik dan kualitas udara kurang sehat. Kurangi aktivitas berat di luar ruangan dan jaga hidrasi.';
+        } else {
+          adviceEl.textContent = 'Kondisi cuaca relatif stabil. Tetap gunakan masker bila beraktivitas di area lalu lintas padat.';
+        }
+      }
 
-      const aqiRatio = Math.max(0.05, Math.min(1, snap.us_aqi / 300));
-      setArcProgress(document.getElementById('aqi-arc-fill'), aqiRatio);
+      // Latar Panggung Detail
+      const detailStage = document.getElementById('detail-weather-stage');
+      if (detailStage) {
+        detailStage.classList.remove(
+          'weather-sky-panas',
+          'weather-sky-cerah',
+          'weather-sky-mendung',
+          'weather-sky-hujan',
+          'weather-sky-malam-cerah',
+          'weather-sky-malam-mendung',
+          'weather-sky-malam-hujan'
+        );
+        const scene =
+          classified.iconType === 'rain'
+            ? 'hujan'
+            : classified.iconType === 'cloud'
+              ? 'mendung'
+              : snap.suhu >= 34
+                ? 'panas'
+                : 'cerah';
+        detailStage.classList.add(isNight ? `weather-sky-malam-${scene === 'panas' ? 'cerah' : scene}` : `weather-sky-${scene}`);
+        renderWeatherFxInto('detail-weather-fx', scene, isNight);
+      }
 
-      // Komparasi & Peringkat CSV
+      // Peringkat Komparatif
       const allSnaps = SURABAYA_KECAMATAN_META.map((m) => ({
         id: m.id,
         ...(state.kecamatanSnapshots[m.id] || snap),
       }));
+      const tempRank = [...allSnaps].sort((a, b) => b.suhu - a.suhu).findIndex((x) => x.id === meta.id) + 1;
+      const humRank = [...allSnaps].sort((a, b) => a.kelembapan - b.kelembapan).findIndex((x) => x.id === meta.id) + 1;
+      const aqiRank = [...allSnaps].sort((a, b) => b.us_aqi - a.us_aqi).findIndex((x) => x.id === meta.id) + 1;
 
-      const sortedTemp = [...allSnaps].sort((a, b) => b.suhu - a.suhu);
-      const rankTemp = sortedTemp.findIndex((item) => item.id === meta.id) + 1;
-      const diffTemp = formatTemp(snap.suhu, 1) - formatTemp(agg.avgTemp, 1);
-      const signTemp = diffTemp >= 0 ? '+' : '';
-      document.getElementById('comp-temp-diff').textContent =
-        `${signTemp}${diffTemp.toFixed(1)}${unitSym} (SBY ${formatTemp(agg.avgTemp, 1)}${unitSym})`;
-      document.getElementById('rank-temp-val').textContent = `#${rankTemp} dari ${allSnaps.length}`;
+      // Kartu 1: Suhu
+      document.getElementById('card-status-suhu').textContent = classified.status_suhu;
+      document.getElementById('card-suhu-value').textContent = `${formatTemp(snap.suhu, 1)}${unitSym}`;
+      document.getElementById('card-suhu-unit').textContent = state.unit === 'imperial' ? 'Fahrenheit' : 'Celcius';
+      const tempDiff = snap.suhu - agg.avgTemp;
+      const diffSign = tempDiff >= 0 ? '+' : '';
+      document.getElementById('comp-temp-diff').textContent = `${diffSign}${formatTemp(tempDiff, 1)}° (SBY ${formatTemp(agg.avgTemp, 1)}°)`;
+      document.getElementById('rank-temp-val').textContent = `#${tempRank} dari ${allSnaps.length}`;
+      const suhuPct = Math.min(96, Math.max(8, ((snap.suhu - 24) / 16) * 100));
+      document.getElementById('suhu-indicator').style.left = `${suhuPct}%`;
+      if (animateGauges) animateArcGauge('suhu-arc-fill', suhuPct / 100);
 
-      const sortedHum = [...allSnaps].sort((a, b) => a.kelembapan - b.kelembapan);
-      const rankHum = sortedHum.findIndex((item) => item.id === meta.id) + 1;
-      const diffHum = snap.kelembapan - agg.avgHum;
-      const signHum = diffHum >= 0 ? '+' : '';
-      document.getElementById('comp-hum-diff').textContent = `${signHum}${diffHum}% (SBY ${agg.avgHum}%)`;
-      document.getElementById('rank-hum-val').textContent = `#${rankHum} dari ${allSnaps.length}`;
+      // Kartu 2: Kelembapan
+      document.getElementById('card-status-kelembapan').textContent = classified.status_kelembapan;
+      document.getElementById('card-kelembapan-value').textContent = `${snap.kelembapan}%`;
+      document.getElementById('humidity-bar').style.width = `${Math.min(100, snap.kelembapan)}%`;
+      const humDiff = snap.kelembapan - agg.avgHum;
+      document.getElementById('comp-hum-diff').textContent = `${humDiff >= 0 ? '+' : ''}${humDiff}% (SBY ${agg.avgHum}%)`;
+      document.getElementById('rank-hum-val').textContent = `#${humRank} dari ${allSnaps.length}`;
+      if (animateGauges) animateArcGauge('hum-arc-fill', snap.kelembapan / 100);
 
-      const sortedAqi = [...allSnaps].sort((a, b) => b.us_aqi - a.us_aqi);
-      const rankAqi = sortedAqi.findIndex((item) => item.id === meta.id) + 1;
-      const diffAqi = snap.us_aqi - agg.avgAqi;
-      const signAqi = diffAqi >= 0 ? '+' : '';
-      document.getElementById('comp-aqi-diff').textContent = `${signAqi}${diffAqi} poin (SBY ${agg.avgAqi})`;
-      document.getElementById('rank-aqi-val').textContent = `#${rankAqi} dari ${allSnaps.length}`;
+      // Kartu 3: Kualitas Udara
+      document.getElementById('aqi-badge').textContent = classified.kondisi_udara;
+      document.getElementById('aqi-value').textContent = snap.us_aqi;
+      document.getElementById('aqi-pm25').textContent = snap.pm2_5;
+      document.getElementById('aqi-pm10').textContent = snap.pm10;
+      const aqiDiff = snap.us_aqi - agg.avgAqi;
+      document.getElementById('comp-aqi-diff').textContent = `${aqiDiff >= 0 ? '+' : ''}${aqiDiff} poin (SBY ${agg.avgAqi})`;
+      document.getElementById('rank-aqi-val').textContent = `#${aqiRank} dari ${allSnaps.length}`;
+      if (animateGauges) animateArcGauge('aqi-arc-fill', Math.min(1, snap.us_aqi / 250));
+    }
+
+    function switchDetailDistrict(step) {
+      const idx = SURABAYA_KECAMATAN_META.findIndex((m) => m.id === state.selectedKecId);
+      const nextIdx = (idx + step + SURABAYA_KECAMATAN_META.length) % SURABAYA_KECAMATAN_META.length;
+      const nextMeta = SURABAYA_KECAMATAN_META[nextIdx];
+      state.selectedKecId = nextMeta.id;
+
+      const body = document.getElementById('detail-content-body');
+      if (body) {
+        body.classList.add('detail-body-switching');
+        setTimeout(() => {
+          renderKecamatanDetailDashboard(nextMeta.id, true);
+          body.classList.remove('detail-body-switching');
+        }, 200);
+      } else {
+        renderKecamatanDetailDashboard(nextMeta.id, true);
+      }
     }
 
     /**
      * ============================================================================
-     * JAM REAL-TIME & EVENT LISTENERS
+     * EVENT LISTENERS & INISIALISASI APLIKASI
      * ============================================================================
      */
-    function startSurabayaClock() {
-      function tick() {
-        const now = new Date();
-        const timeStr = new Intl.DateTimeFormat('id-ID', {
-          timeZone: 'Asia/Jakarta',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(now);
-        const fullStr = new Intl.DateTimeFormat('id-ID', {
-          timeZone: 'Asia/Jakarta',
-          weekday: 'long',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(now);
-
-        const sbyClock = document.getElementById('surabaya-live-clock');
-        const heroClock = document.getElementById('hero-local-time');
-        if (sbyClock) sbyClock.textContent = `${timeStr} WIB`;
-        if (heroClock) heroClock.textContent = `${fullStr} WIB`;
-      }
-      tick();
-      clearInterval(state.clockInterval);
-      state.clockInterval = setInterval(tick, 15000);
-    }
-
-    function populateQuickKecamatanSelect() {
-      const sel = document.getElementById('quick-kecamatan-select');
-      if (!sel) return;
-      sel.innerHTML = SURABAYA_KECAMATAN_META.map(
-        (m) => `<option value="${m.id}">Kec. ${m.name} (${m.wilayah})</option>`
-      ).join('');
-    }
-
-    function bindAllEvents() {
-      // Impor CSV
-      const fileInput = document.getElementById('csv-file-input');
+    function setupEventListeners() {
+      // Impor CSV & Reset CSV
       const importBtn = document.getElementById('import-csv-btn');
+      const fileInput = document.getElementById('csv-file-input');
+      const resetCsvBtn = document.getElementById('reset-csv-btn');
+
       if (importBtn && fileInput) {
         importBtn.addEventListener('click', () => fileInput.click());
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => parseAndLoadCSV(ev.target.result, file.name, true);
+          reader.onload = (ev) => {
+            parseAndLoadCSV(String(ev.target.result || ''), file.name, true);
+            showToast(`Memuat ${file.name}`);
+          };
           reader.readAsText(file);
           fileInput.value = '';
         });
       }
 
-      if (el.resetCsvBtn) {
-        el.resetCsvBtn.addEventListener('click', () => {
+      if (resetCsvBtn) {
+        resetCsvBtn.addEventListener('click', () => {
           parseAndLoadCSV(DEFAULT_CSV_RAW, '__CSV_NAME__', false);
-          showToast('Dataset dikembalikan ke __CSV_NAME__.');
+          showToast('Kembali ke dataset bawaan __CSV_NAME__');
         });
       }
 
-      // Drag & drop CSV
+      // Drag & Drop CSV
       const dropOverlay = document.getElementById('csv-drop-overlay');
-      window.addEventListener('dragover', (e) => {
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
         e.preventDefault();
+        dragCounter++;
         if (dropOverlay) dropOverlay.classList.remove('hidden');
       });
       window.addEventListener('dragleave', (e) => {
-        if (e.relatedTarget === null && dropOverlay) {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0 && dropOverlay) {
+          dragCounter = 0;
           dropOverlay.classList.add('hidden');
         }
       });
+      window.addEventListener('dragover', (e) => e.preventDefault());
       window.addEventListener('drop', (e) => {
         e.preventDefault();
+        dragCounter = 0;
         if (dropOverlay) dropOverlay.classList.add('hidden');
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file && file.name.toLowerCase().endsWith('.csv')) {
           const reader = new FileReader();
-          reader.onload = (ev) => parseAndLoadCSV(ev.target.result, file.name, true);
+          reader.onload = (ev) => {
+            parseAndLoadCSV(String(ev.target.result || ''), file.name, true);
+            showToast(`Memuat ${file.name}`);
+          };
           reader.readAsText(file);
         }
       });
@@ -2192,34 +2158,33 @@
           const next = order[(order.indexOf(state.themeMode) + 1) % order.length];
           state.themeMode = next;
           applyAdaptiveTimeTheme();
+          renderSurabayaSummaryCards();
+          renderKecamatanList();
+          if (state.viewMode === 'detail') {
+            renderKecamatanDetailDashboard(state.selectedKecId, false);
+          }
         });
       }
 
       // Toggle Satuan °C / °F
-      const btnC = document.getElementById('unit-c-btn');
-      const btnF = document.getElementById('unit-f-btn');
-      if (btnC && btnF) {
-        btnC.addEventListener('click', () => {
-          if (state.unit === 'metric') return;
-          state.unit = 'metric';
-          btnC.className = 'px-2 py-0.5 rounded font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition cursor-pointer';
-          btnF.className = 'px-2 py-0.5 rounded font-medium opacity-75 hover:opacity-100 transition cursor-pointer';
-          renderSurabayaSummaryCards();
-          renderKecamatanList();
-          if (state.viewMode === 'detail') renderKecamatanDetailDashboard(state.selectedKecamatan, false);
-        });
-        btnF.addEventListener('click', () => {
-          if (state.unit === 'imperial') return;
-          state.unit = 'imperial';
-          btnF.className = 'px-2 py-0.5 rounded font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition cursor-pointer';
-          btnC.className = 'px-2 py-0.5 rounded font-medium opacity-75 hover:opacity-100 transition cursor-pointer';
-          renderSurabayaSummaryCards();
-          renderKecamatanList();
-          if (state.viewMode === 'detail') renderKecamatanDetailDashboard(state.selectedKecamatan, false);
-        });
-      }
+      const unitCBtn = document.getElementById('unit-c-btn');
+      const unitFBtn = document.getElementById('unit-f-btn');
+      const setUnit = (unit) => {
+        state.unit = unit;
+        const activeCls = 'px-2 py-0.5 rounded font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition cursor-pointer';
+        const inactiveCls = 'px-2 py-0.5 rounded font-medium opacity-75 hover:opacity-100 transition cursor-pointer';
+        if (unitCBtn) unitCBtn.className = unit === 'metric' ? activeCls : inactiveCls;
+        if (unitFBtn) unitFBtn.className = unit === 'imperial' ? activeCls : inactiveCls;
+        renderSurabayaSummaryCards();
+        renderKecamatanList();
+        if (state.viewMode === 'detail') {
+          renderKecamatanDetailDashboard(state.selectedKecId, false);
+        }
+      };
+      if (unitCBtn) unitCBtn.addEventListener('click', () => setUnit('metric'));
+      if (unitFBtn) unitFBtn.addEventListener('click', () => setUnit('imperial'));
 
-      // Pratinjau Kondisi Cuaca (CSV / Panas / Mendung / Hujan)
+      // Tombol Simulasi Cuaca (CSV, Panas, Mendung, Hujan)
       document.querySelectorAll('.weather-preview-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.weatherPreview = btn.getAttribute('data-weather-preview') || 'csv';
@@ -2231,78 +2196,183 @@
           });
           renderSurabayaSummaryCards();
           renderKecamatanList();
-          if (state.viewMode === 'detail') renderKecamatanDetailDashboard(state.selectedKecamatan, false);
+          if (state.viewMode === 'detail') {
+            renderKecamatanDetailDashboard(state.selectedKecId, false);
+          }
         });
       });
 
-      // Kartu Titik Terpanas -> Buka Detail Kecamatan Terpanas
-      const hotCard = document.getElementById('hottest-summary-card');
-      if (hotCard) {
-        hotCard.addEventListener('click', (evt) => openKecamatanDetail(state.hottestKecId, evt));
+      // Toggle Urutan Per Wilayah / Suhu Terpanas pada Header Kolom Suhu
+      const toggleSortBtn = document.getElementById('toggle-temp-sort-btn');
+      const sortBadge = document.getElementById('temp-sort-badge');
+      if (toggleSortBtn && sortBadge) {
+        toggleSortBtn.addEventListener('click', () => {
+          state.sortBy = state.sortBy === 'wilayah' ? 'temp-desc' : 'wilayah';
+          if (state.sortBy === 'temp-desc') {
+            sortBadge.textContent = '↓ Terpanas';
+            sortBadge.className = 'font-mono text-[9.5px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30';
+          } else {
+            sortBadge.textContent = 'Per Wilayah';
+            sortBadge.className = 'font-mono text-[9.5px] px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30';
+          }
+          renderKecamatanList();
+        });
       }
 
       // Reset Zoom Peta
-      const resetZoomBtn = document.getElementById('reset-map-zoom-btn');
-      if (resetZoomBtn) {
-        resetZoomBtn.addEventListener('click', () => {
+      const resetMapBtn = document.getElementById('reset-map-zoom-btn');
+      if (resetMapBtn) {
+        resetMapBtn.addEventListener('click', () => {
           if (state.leafletMap) {
-            state.leafletMap.flyTo([-7.272, 112.712], 11.4, { animate: true, duration: 0.75 });
+            state.leafletMap.flyTo(SURABAYA_CENTER, SURABAYA_DEFAULT_ZOOM, {
+              animate: true,
+              duration: 0.85,
+            });
           }
         });
       }
 
-      // Navigasi Kembali & Antar-Kecamatan di Halaman Detail
+      // Navigasi Detail Kecamatan
       const backBtn = document.getElementById('back-to-map-btn');
       if (backBtn) backBtn.addEventListener('click', showSurabayaMapView);
 
-      const quickSelect = document.getElementById('quick-kecamatan-select');
-      if (quickSelect) {
-        quickSelect.addEventListener('change', (e) => openKecamatanDetail(e.target.value));
+      // Navigasi Halaman Log Sistem
+      const openLogsBtn = document.getElementById('open-logs-btn');
+      if (openLogsBtn) openLogsBtn.addEventListener('click', (evt) => openSystemLogsView(evt));
+
+      const backFromLogsBtn = document.getElementById('back-from-logs-btn');
+      if (backFromLogsBtn) backFromLogsBtn.addEventListener('click', closeSystemLogsView);
+
+      const escapeLogHtml = (str) =>
+        str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const parseAndLoadCombinedLogs = (rawText) => {
+        const lines = rawText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        const resLines = [];
+        const pipLines = [];
+        const statusLines = [];
+
+        lines.forEach((line) => {
+          if (/^--- snapshot|\b(top -|Tasks:|%Cpu\(s\)|MiB Mem|MiB Swap|PID\s+%CPU|dashboard\.sh\s+rc=)|\b(ps -u|run_pipeline\.sh|head -6)\b/.test(line.trim())) {
+            resLines.push(line);
+          } else if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\|(SUKSES|GAGAL|WARN|ERROR)\|/i.test(line.trim())) {
+            statusLines.push(line);
+          } else {
+            pipLines.push(line);
+          }
+        });
+
+        const resEl = document.getElementById('resource-log-content');
+        const pipEl = document.getElementById('pipeline-log-content');
+        const stEl = document.getElementById('pipeline-status-content');
+
+        if (resEl && resLines.length) {
+          resEl.textContent = resLines.join('\n');
+          const snapMatch = resLines[0].match(/snapshot\s+([0-9\-:\s]+)/);
+          const rcMatch = resLines.join(' ').match(/rc=(\d+)/);
+          const resBadge = document.getElementById('resource-log-badge');
+          if (resBadge && snapMatch) {
+            resBadge.textContent = `snapshot ${snapMatch[1].trim()}${rcMatch ? ` • rc=${rcMatch[1]}` : ''}`;
+          }
+        }
+
+        if (pipEl && pipLines.length) {
+          pipEl.innerHTML = pipLines
+            .map((l) => {
+              const safe = escapeLogHtml(l);
+              if (safe.includes('[WARN]')) {
+                return safe.replace(/(\[WARN\].*)$/, '<span class="text-amber-400 font-semibold">$1</span>');
+              }
+              if (safe.includes('Pipeline selesai: SUKSES')) {
+                return safe.replace(/(\[INFO\].*)$/, '<span class="text-emerald-400 font-semibold">$1</span>');
+              }
+              return safe;
+            })
+            .join('\n');
+        }
+
+        if (stEl && statusLines.length) {
+          stEl.innerHTML = statusLines
+            .map((l) =>
+              escapeLogHtml(l)
+                .replace(/\|SUKSES\|/g, '|<span class="text-emerald-400 font-semibold">SUKSES</span>|')
+                .replace(/\|GAGAL\|/g, '|<span class="text-rose-400 font-semibold">GAGAL</span>|')
+            )
+            .join('\n');
+        }
+      };
+
+      const importLogBtn = document.getElementById('import-log-btn');
+      const logFileInput = document.getElementById('log-file-input');
+      if (importLogBtn && logFileInput) {
+        importLogBtn.addEventListener('click', () => logFileInput.click());
+        logFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            parseAndLoadCombinedLogs(String(ev.target.result || ''));
+            showToast(`Log sistem diperbarui dari ${file.name}`);
+          };
+          reader.readAsText(file);
+          logFileInput.value = '';
+        });
+      }
+
+      const copyAllLogsBtn = document.getElementById('copy-all-logs-btn');
+      if (copyAllLogsBtn) {
+        copyAllLogsBtn.addEventListener('click', () => {
+          const resLog = document.getElementById('resource-log-content')?.textContent || '';
+          const pipLog = document.getElementById('pipeline-log-content')?.textContent || '';
+          const statusLog = document.getElementById('pipeline-status-content')?.textContent || '';
+          const fullText = `1. Resource log\n${resLog}\n\n2. Log Pipeline\n${pipLog}\n\n3. Status Pipeline\n${statusLog}`;
+          const tempArea = document.createElement('textarea');
+          tempArea.value = fullText;
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          document.execCommand('copy');
+          tempArea.remove();
+          showToast('Resource Log, Log Pipeline & Status Pipeline disalin.');
+        });
       }
 
       const prevBtn = document.getElementById('prev-kecamatan-btn');
       const nextBtn = document.getElementById('next-kecamatan-btn');
-      if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          const idx = SURABAYA_KECAMATAN_META.findIndex((m) => m.id === state.selectedKecamatan.id);
-          const prevIdx = (idx - 1 + SURABAYA_KECAMATAN_META.length) % SURABAYA_KECAMATAN_META.length;
-          openKecamatanDetail(SURABAYA_KECAMATAN_META[prevIdx].id);
-        });
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          const idx = SURABAYA_KECAMATAN_META.findIndex((m) => m.id === state.selectedKecamatan.id);
-          const nextIdx = (idx + 1) % SURABAYA_KECAMATAN_META.length;
-          openKecamatanDetail(SURABAYA_KECAMATAN_META[nextIdx].id);
+      if (prevBtn) prevBtn.addEventListener('click', () => switchDetailDistrict(-1));
+      if (nextBtn) nextBtn.addEventListener('click', () => switchDetailDistrict(1));
+
+      const quickSelect = document.getElementById('quick-kecamatan-select');
+      if (quickSelect) {
+        quickSelect.addEventListener('change', (e) => {
+          state.selectedKecId = e.target.value;
+          renderKecamatanDetailDashboard(state.selectedKecId, true);
         });
       }
 
       // Shortcut Keyboard (ESC kembali ke peta, Panah Kiri/Kanan ganti kecamatan)
       window.addEventListener('keydown', (e) => {
-        if (state.viewMode !== 'detail') return;
-        if (e.key === 'Escape') {
-          showSurabayaMapView();
-        } else if (e.key === 'ArrowLeft' && prevBtn) {
-          prevBtn.click();
-        } else if (e.key === 'ArrowRight' && nextBtn) {
-          nextBtn.click();
+        if (state.viewMode === 'logs') {
+          if (e.key === 'Escape') closeSystemLogsView();
+          return;
         }
+        if (state.viewMode !== 'detail') return;
+        if (e.key === 'Escape') showSurabayaMapView();
+        else if (e.key === 'ArrowLeft') switchDetailDistrict(-1);
+        else if (e.key === 'ArrowRight') switchDetailDistrict(1);
       });
     }
 
-    // Inisialisasi Utama
-    window.addEventListener('DOMContentLoaded', () => {
+    window.onload = function () {
       try {
         applyAdaptiveTimeTheme();
-        populateQuickKecamatanSelect();
+        startLiveClock();
         parseAndLoadCSV(DEFAULT_CSV_RAW, '__CSV_NAME__', false);
         initSurabayaMap();
-        startSurabayaClock();
-        bindAllEvents();
+        setupEventListeners();
       } catch (err) {
-        console.error('Gagal memuat dashboard Surabaya:', err);
+        console.error('Initialization error:', err);
       }
-    });
+    };
   </script>
 
   <!-- AUTO-UPDATE: reload otomatis bila index.html di-generate ulang oleh pipeline -->
@@ -2315,10 +2385,10 @@
           const lm = res.headers.get('Last-Modified');
           if (lastMod && lm && lm !== lastMod) location.reload();
           lastMod = lm || lastMod;
-        } catch (e) { /* server tidak terjangkau, coba lagi nanti */ }
+        } catch (e) { /* coba lagi nanti */ }
       }
       cekPembaruan();
-      setInterval(cekPembaruan,  30 * 1000);
+        setInterval(cekPembaruan, 30 * 1000);
     })();
   </script>
 </body>
