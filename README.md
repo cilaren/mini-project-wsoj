@@ -45,22 +45,5 @@ sudo mkdir -p /home/backup/.ssh
 sudo cp /home/pipeline/.ssh/id_pipeline.pub /home/backup/.ssh/authorized_keys
 sudo chown -R backup:backup /home/backup/.ssh
 sudo chmod 700 /home/backup/.ssh && sudo chmod 600 /home/backup/.ssh/authorized_keys
-sudo -u pipeline ssh -i /home/pipeline/.ssh/id_pipeline backup@localhost true   # tes
+sudo -u pipeline ssh -i /home/pipeline/.ssh/id_pipeline backup@localhost true   
 
-# 5. Uji manual, lalu pasang cron
-sudo -u pipeline ./run_pipeline.sh
-sudo -u pipeline crontab -e      # tempel isi cron/pipeline.cron
-```
-
-## Git (sebagai user pipeline)
-
-```bash
-git init && git config core.hooksPath hooks
-git add . && git commit -m "Versi awal pipeline"
-git branch -M main && git tag v1.0
-git checkout -b dev                 # pengembangan
-git checkout -b fitur/ringkasan     # fitur baru dari dev
-# ... selesai: merge fitur -> dev -> main
-git checkout main && git merge dev  # hook post-merge menjalankan pipeline
-git tag v1.1
-```
