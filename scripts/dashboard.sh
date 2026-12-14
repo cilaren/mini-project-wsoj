@@ -17,7 +17,6 @@ fi
 TMPD=$(mktemp -d)
 trap 'rm -rf "$TMPD"' EXIT
 
-# Buang karakter yang bisa merusak HTML/JavaScript pada nilai pendek
 bersih() { printf '%s' "$1" | tr -d '`$<>\\&|'; }
 # Escape HTML untuk isi log
 html_esc() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
@@ -40,7 +39,7 @@ esac
 durasi=$(printf '%s' "$st_ket" | sed -n 's/.*durasi \([0-9]*s\).*/\1/p')
 status_badge="$st_status${durasi:+ • $durasi}"
 
-# Panel 3: status pipeline
+
 printf '%s|<span class="text-%s-400 font-semibold">%s</span>|%s\n' \
     "$(printf '%s' "$st_waktu" | html_esc)" "$warna" \
     "$(printf '%s' "$st_status" | html_esc)" "$(printf '%s' "$st_ket" | html_esc)" > "$TMPD/status.html"
