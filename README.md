@@ -7,11 +7,11 @@ Sumber data: BMKG (prakiraan cuaca) dan Open-Meteo (kualitas udara).
 ```
 run_pipeline.sh          entry point (cron & git hook)
 config/                  pipeline.conf, kecamatan.txt, apache_pipeline.conf
-scripts/01_ingest.sh     Tahap 1: cek jaringan, curl API, ambil log Apache
-scripts/02_clean.sh      Tahap 2: CSV bersih + ringkasan statistik
-scripts/03_archive.sh    Tahap 2: arsip data lama (tar.gz)
-scripts/04_backup.sh     Tahap 3: rsync via SSH key
-scripts/05_dashboard.sh  Tahap 4: generate index.html
+scripts/ingest.sh     Tahap 1: cek jaringan, curl API, ambil log Apache
+scripts/clean.sh      Tahap 2: CSV bersih + ringkasan statistik
+scripts/archive.sh    Tahap 2: arsip data lama (tar.gz)
+scripts/backup.sh     Tahap 3: rsync via SSH key
+scripts/dashboard.sh  Tahap 4: generate index.html
 hooks/post-merge         Tahap 5: auto-run saat main diperbarui
 cron/pipeline.cron       Tahap 3: jadwal cron
 ```
